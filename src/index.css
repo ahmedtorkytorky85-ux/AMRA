@@ -42,8 +42,8 @@
 
 /* Print Styles for Paper Menu & Flyers */
 @page {
-  size: A4 landscape;
-  margin: 4mm;
+  size: 297mm 210mm;
+  margin: 3mm;
 }
 
 @media print {

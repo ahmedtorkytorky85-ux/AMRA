@@ -20,7 +20,10 @@ const FOOD_IMAGES = {
   pasta: '/assets/aistudio/image_37498677.png',
   syrian: '/assets/aistudio/image_56a48c70.png',
   burger: '/assets/aistudio/image_924d197e.png',
-  brandLogoCoin: '/assets/aistudio/WhatsApp_Image_2026-11-17_at_4.54.01_PM_27ba9516.jpeg',
+  hawawshi: '/assets/aistudio/image_e348ded2.png',
+  calzone: '/assets/aistudio/image_d9fc330f.png',
+  pizzaPullBg: '/assets/aistudio/image_37d749be.png',
+  brandLogoCoin: '/assets/aistudio/WhatsApp_Image_2026-11-17_at_4.54.01_PM_27ba9516.jpeg'
 };
 
 interface CustomerMenuViewProps {
@@ -43,6 +46,7 @@ export const CustomerMenuView: React.FC<CustomerMenuViewProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [lastAddedItem, setLastAddedItem] = useState<string | null>(null);
   const [copiedCash, setCopiedCash] = useState(false);
+  const [activeNavCat, setActiveNavCat] = useState<string | null>(null);
 
   const handleCopyCash = () => {
     navigator.clipboard?.writeText('01094450011');
@@ -51,24 +55,25 @@ export const CustomerMenuView: React.FC<CustomerMenuViewProps> = ({
   };
 
   const totalCartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const totalCartPrice = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
   const handleAdd = (item: MenuItem, variantLabel: string, price: number) => {
     onAddToCart(item, variantLabel, price);
     setLastAddedItem(`${item.id}-${variantLabel}`);
     setTimeout(() => {
       setLastAddedItem(null);
-    }, 1200);
+    }, 1100);
   };
 
   const scrollToCategory = (catId: string) => {
+    setActiveNavCat(catId);
     const el = document.getElementById(`customer-cat-${catId}`);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   };
 
-  // Grouped 4 main columns matching image_1030ea15.png:
-  // Column 1 (Right): بيتزا إيطالي + السلطات والإضافات
+  // Column 1 (Right in RTL): بيتزا إيطالي + السلطات والإضافات
   const pizzaCategory = categories.find((c) => c.id === 'pizza');
   const sidesCategory = categories.find((c) => c.id === 'sides');
 
@@ -80,13 +85,14 @@ export const CustomerMenuView: React.FC<CustomerMenuViewProps> = ({
   const pastaCategory = categories.find((c) => c.id === 'pasta');
   const sandwichesCategory = categories.find((c) => c.id === 'sandwiches');
 
-  // Column 4 (Left): كريب حادق + كريب حلو
+  // Column 4 (Left in RTL): كريب | كونو + كريب حلو
   const crepesCategory = categories.find((c) => c.id === 'crepes');
   const sweetCrepesCategory = categories.find((c) => c.id === 'sweet-crepes');
 
-  // New Featured Sections: حواوشي + كالزوني
+  // Secondary Featured Sections below the 4-column board
   const hawawshiCategory = categories.find((c) => c.id === 'hawawshi');
   const calzoneCategory = categories.find((c) => c.id === 'calzone');
+  const juicesCategory = categories.find((c) => c.id === 'juices');
 
   const getCatItems = (catId?: string) => {
     if (!catId) return [];
@@ -108,9 +114,9 @@ export const CustomerMenuView: React.FC<CustomerMenuViewProps> = ({
       case 'crepes':
         return FOOD_IMAGES.crepeCloseUp;
       case 'hawawshi':
-        return FOOD_IMAGES.syrian;
+        return FOOD_IMAGES.hawawshi;
       case 'calzone':
-        return FOOD_IMAGES.pizza;
+        return FOOD_IMAGES.calzone;
       default:
         return null;
     }
@@ -121,59 +127,56 @@ export const CustomerMenuView: React.FC<CustomerMenuViewProps> = ({
     const catItems = getCatItems(category.id);
     if (catItems.length === 0) return null;
 
-    const isMajorCategory = ['pizza', 'savory-pies', 'sweet-pies', 'pasta', 'crepes', 'sweet-crepes', 'hawawshi', 'calzone'].includes(category.id);
-    const hasMultipleSizes = category.sizeLabels && category.sizeLabels.length > 1;
+    const hasMultipleSizes = Boolean(category.sizeLabels && category.sizeLabels.length > 1);
     const badgeImg = getCategoryBadgeImage(category.id);
+    const isCrepesSplit = category.id === 'crepes' && hasMultipleSizes;
 
     return (
-      <div
+      <section
         id={`customer-cat-${category.id}`}
-        className="scroll-mt-28 flex flex-col rounded-2xl shadow-lg shadow-sky-900/10 overflow-hidden mb-3 last:mb-0 bg-white border-2 border-sky-400/90 transition-shadow hover:shadow-xl"
+        className="scroll-mt-24 flex flex-col rounded-2xl overflow-hidden mb-4 last:mb-0 bg-[#e0f2fe] border-2 border-sky-400 shadow-md"
       >
-        {/* Category Header: Sapphire Navy with Gold Stars & Circular Food Image Badge */}
-        <div className="bg-gradient-to-r from-[#012b4a] via-[#02558d] to-[#012b4a] border-b-2 border-amber-400 text-white py-1.5 px-3 flex items-center justify-center shadow-sm">
-          <div className="flex items-center gap-2 text-center font-black">
-            <span className="text-amber-300 text-sm sm:text-base font-black select-none">★</span>
+        {/* Deep Navy & Sky-Blue Category Header Ribbon with Gold Trim & Bold White Arabic Title */}
+        <div className="bg-gradient-to-r from-[#012f52] via-[#025b96] to-[#012f52] border-b-2 border-amber-400 text-white py-2.5 px-3 flex items-center justify-center shadow-sm">
+          <div className="flex items-center gap-2 text-center">
+            <span className="text-amber-300 text-base font-black select-none">★</span>
             {badgeImg && (
               <img
                 src={badgeImg}
                 alt={category.name}
-                className="w-7 h-7 sm:w-8 sm:h-8 rounded-full object-cover border-2 border-amber-300 shadow-sm shrink-0 bg-slate-900"
+                referrerPolicy="no-referrer"
+                className="w-7 h-7 rounded-full object-cover border-2 border-amber-300 shadow-xs shrink-0 bg-slate-900"
               />
             )}
-            <h3
-              className={`tracking-wide font-black font-['Cairo'] text-white drop-shadow-[0_2px_3px_rgba(0,0,0,0.85)] ${
-                isMajorCategory ? 'text-[19px] sm:text-[21px]' : 'text-[17px] sm:text-[18.5px]'
-              }`}
-            >
+            <h2 className="text-[20px] sm:text-[22px] font-black font-['Cairo'] text-white tracking-wide drop-shadow-[0_2px_3px_rgba(0,0,0,0.65)]">
               {category.name}
-            </h3>
-            <span className="text-amber-300 text-sm sm:text-base font-black select-none">★</span>
+            </h2>
+            <span className="text-amber-300 text-base font-black select-none">★</span>
           </div>
         </div>
 
-        {/* Card Body */}
-        <div className="p-1.5 sm:p-2 flex-1 flex flex-col justify-between bg-gradient-to-b from-[#f8fcff] to-[#eef8ff]">
+        {/* Section Body — Light Ice Sky Blue */}
+        <div className="p-2 sm:p-2.5 flex-1 flex flex-col bg-[#f0f9ff]">
           {/* Size Header Row */}
-          {hasMultipleSizes && category.sizeLabels && (
-            <div className="flex items-center justify-between pb-1.5 pt-1.5 px-2 border-b-2 mb-1.5 font-['Cairo'] font-black rounded-lg border-sky-400/90 bg-sky-200/90 text-black">
-              <span className="text-right text-black font-black text-[14.5px] sm:text-[15.5px] font-['Cairo'] tracking-wide [text-shadow:0_0_0.45px_currentColor]">
+          {hasMultipleSizes && category.sizeLabels ? (
+            <div className="flex items-center justify-between py-1.5 px-2.5 border-b-2 border-[#0284c7]/70 mb-2 bg-[#bae6fd] rounded-lg text-[#01223d] font-black shadow-2xs">
+              <span className="text-right text-[#01223d] font-black text-[15.5px] sm:text-[16px] font-['Cairo']">
                 الصنف
               </span>
-              <div className="flex items-center gap-1 text-center shrink-0">
+              <div className="flex items-center gap-1.5 text-center shrink-0">
                 {category.sizeLabels.map((lbl, idx) => (
                   <React.Fragment key={idx}>
-                    {idx > 0 && category.id === 'crepes' && (
-                      <span className="w-[2px] h-4 bg-sky-600/70 rounded-full mx-0.5 shrink-0" />
+                    {idx > 0 && isCrepesSplit && (
+                      <span className="w-[2px] h-4 bg-[#025b96]/80 rounded-full mx-0.5 shrink-0" />
                     )}
                     <span
                       className={`${
                         lbl.length > 5
-                          ? 'w-[74px] sm:w-[82px]'
+                          ? 'w-[70px] sm:w-[76px]'
                           : category.id === 'hawawshi'
-                          ? 'w-[54px] sm:w-[60px]'
-                          : 'w-[48px] sm:w-[54px]'
-                      } text-center font-black text-black text-[14.5px] sm:text-[15.5px] font-['Cairo'] whitespace-nowrap [text-shadow:0_0_0.5px_currentColor]`}
+                          ? 'w-[56px] sm:w-[62px]'
+                          : 'w-[48px] sm:w-[52px]'
+                      } text-center font-black text-[#01223d] text-[15px] sm:text-[15.5px] font-['Cairo'] whitespace-nowrap`}
                     >
                       {lbl}
                     </span>
@@ -181,95 +184,66 @@ export const CustomerMenuView: React.FC<CustomerMenuViewProps> = ({
                 ))}
               </div>
             </div>
+          ) : (
+            <div className="flex items-center justify-between py-1.5 px-2.5 border-b-2 border-[#0284c7]/70 mb-2 bg-[#bae6fd] rounded-lg text-[#01223d] font-black shadow-2xs">
+              <span className="text-right text-[#01223d] font-black text-[15.5px] sm:text-[16px] font-['Cairo']">
+                الصنف
+              </span>
+              <span className="text-center font-black text-[#01223d] text-[15px] sm:text-[15.5px] font-['Cairo'] px-2">
+                السعر
+              </span>
+            </div>
           )}
 
-          {/* Item Rows (NO pizza triangle icon) */}
-          <div className="space-y-1">
+          {/* Item Rows — Uniform Large Bold Font (NO Auto-Shrinking) + Dotted Leader Lines */}
+          <div className="divide-y divide-sky-200/70">
             {catItems.map((item, idx) => {
-              const isCombo = item.tags?.includes('combo');
+              const isCombo = Boolean(item.tags?.includes('combo'));
               const isMatchSearch =
-                searchQuery.trim() &&
+                Boolean(searchQuery.trim()) &&
                 item.name.toLowerCase().includes(searchQuery.toLowerCase().trim());
               const isEven = idx % 2 === 0;
-              const nameLen = item.name.length;
-              const sizeCount = category.sizeLabels ? category.sizeLabels.length : 1;
-
-              // Dynamically calibrate sharp, clear bold typography
-              let fontSizeClass = 'text-[17.5px] sm:text-[19px]';
-              if (category.id === 'hawawshi') {
-                fontSizeClass = 'text-[19px] sm:text-[21px] [text-shadow:0_0_0.45px_currentColor]';
-              } else if (sizeCount >= 3) {
-                if (nameLen > 24) {
-                  fontSizeClass = 'text-[14.5px] sm:text-[15.5px]';
-                } else if (nameLen > 18) {
-                  fontSizeClass = 'text-[16px] sm:text-[17px]';
-                } else {
-                  fontSizeClass = 'text-[17.5px] sm:text-[19px]';
-                }
-              } else if (sizeCount === 2) {
-                if (nameLen > 24) {
-                  fontSizeClass = 'text-[15.5px] sm:text-[16.5px]';
-                } else if (nameLen > 18) {
-                  fontSizeClass = 'text-[16.5px] sm:text-[18px]';
-                } else {
-                  fontSizeClass = 'text-[18px] sm:text-[19.5px]';
-                }
-              } else {
-                if (nameLen > 24) {
-                  fontSizeClass = 'text-[16.5px] sm:text-[18px]';
-                } else if (nameLen > 18) {
-                  fontSizeClass = 'text-[18px] sm:text-[19.5px]';
-                } else {
-                  fontSizeClass = 'text-[19px] sm:text-[21px]';
-                }
-              }
 
               return (
                 <div
                   key={item.id}
-                  className={`flex items-center justify-between gap-1.5 leading-snug py-1 px-2 rounded-xl transition-all group ${
+                  className={`flex items-center justify-between gap-1.5 py-1.5 px-1.5 rounded-lg transition-colors ${
                     isMatchSearch
-                      ? 'bg-amber-200 ring-2 ring-amber-500 shadow-sm'
+                      ? 'bg-[#fef08a] ring-2 ring-[#025b96]'
                       : isCombo
-                      ? 'bg-gradient-to-l from-amber-100 via-amber-50 to-amber-100/90 border border-amber-400/90 shadow-2xs'
+                      ? 'bg-amber-100 border border-amber-400'
                       : isEven
-                      ? 'bg-white/95 hover:bg-sky-50 border border-sky-100/70'
-                      : 'bg-[#ebf7ff]/90 hover:bg-sky-100/80 border border-sky-200/50'
+                      ? 'bg-[#f0f9ff] hover:bg-sky-100/80'
+                      : 'bg-[#e6f4fe] hover:bg-sky-200/70'
                   }`}
                 >
-                  {/* Item Name - Clean without triangle */}
-                  <div className="flex-1 min-w-0 flex items-center gap-1 overflow-visible">
-                    <span
-                      className={`font-black font-['Cairo'] text-black leading-snug select-text tracking-tight ${fontSizeClass}`}
-                      title={item.name}
-                    >
+                  {/* Right Side: Fixed Bold Item Name + Dotted Leader Line */}
+                  <div className="flex-1 min-w-0 flex items-baseline gap-1.5">
+                    <span className="font-black font-['Cairo'] text-[17px] sm:text-[18px] text-slate-950 leading-snug break-words select-text [text-shadow:0_0_0.3px_rgba(2,6,23,0.28)]">
                       {item.name}
                     </span>
-
-                    {isCombo && (
-                      <span className="text-[12px] shrink-0 leading-none" title="ميكس نص ونص">
-                        🔥
-                      </span>
-                    )}
                     {item.tags?.includes('popular') && !isCombo && (
-                      <span className="text-[12px] text-amber-500 font-black shrink-0" title="الأكثر طلباً">
+                      <span
+                        className="text-amber-500 text-[14px] font-black shrink-0"
+                        title="الأكثر طلباً"
+                      >
                         ★
                       </span>
                     )}
-                    {item.tags?.includes('spicy') && (
-                      <span className="text-[12px] shrink-0" title="حار">
-                        🌶️
-                      </span>
-                    )}
+                    {/* Continuous Dotted Leader Line Connecting Item Name to Left Prices */}
+                    <span
+                      aria-hidden="true"
+                      className="flex-1 min-w-[10px] border-b-2 border-dotted border-sky-500/70 self-end mb-1.5"
+                    />
                   </div>
 
-                  {/* Boxed Modern Interactive Prices */}
-                  <div className="flex items-center gap-1 shrink-0 font-mono">
-                    {category.sizeLabels && category.sizeLabels.length > 1 ? (
+                  {/* Left Side: Aligned Price Columns */}
+                  <div className="flex items-center gap-1.5 shrink-0 font-['Cairo'] tabular-nums">
+                    {hasMultipleSizes && category.sizeLabels ? (
                       category.sizeLabels.map((sizeLabel, sIdx) => {
                         const dividerEl =
-                          sIdx > 0 && category.id === 'crepes' ? (
-                            <span className="w-[2px] h-5 bg-sky-400/80 rounded-full mx-0.5 shrink-0" />
+                          sIdx > 0 && isCrepesSplit ? (
+                            <span className="w-[2px] h-6 bg-sky-500/70 rounded-full mx-0.5 shrink-0" />
                           ) : null;
 
                         const priceObj = item.prices.find(
@@ -279,9 +253,7 @@ export const CustomerMenuView: React.FC<CustomerMenuViewProps> = ({
                           return (
                             <React.Fragment key={sIdx}>
                               {dividerEl}
-                              <div
-                                className="w-[48px] sm:w-[54px] h-8 flex items-center justify-center font-black font-mono select-none text-[15px] text-slate-300"
-                              >
+                              <div className="w-[48px] sm:w-[52px] h-9 flex items-center justify-center font-black font-['Cairo'] select-none text-[16px] text-sky-400">
                                 -
                               </div>
                             </React.Fragment>
@@ -298,23 +270,18 @@ export const CustomerMenuView: React.FC<CustomerMenuViewProps> = ({
                               onClick={() => handleAdd(item, priceObj.label, priceObj.price)}
                               className={`${
                                 sizeLabel.length > 5
-                                  ? 'w-[74px] sm:w-[82px]'
+                                  ? 'w-[70px] sm:w-[76px]'
                                   : category.id === 'hawawshi'
-                                  ? 'w-[54px] sm:w-[60px]'
-                                  : 'w-[48px] sm:w-[54px]'
-                              } ${
-                                category.id === 'hawawshi' ? 'h-9 text-[18px] sm:text-[19px]' : 'h-8 text-[16.5px] sm:text-[17.5px]'
-                              } text-center font-black font-mono [text-shadow:0_0_0.45px_currentColor] rounded-lg cursor-pointer transition-all active:scale-90 flex items-center justify-center relative group/btn border shadow-2xs ${
+                                  ? 'w-[56px] sm:w-[62px]'
+                                  : 'w-[48px] sm:w-[52px]'
+                              } h-9 text-center font-black font-['Cairo'] tabular-nums text-[17.5px] sm:text-[18.5px] rounded-lg cursor-pointer transition-all active:scale-95 flex items-center justify-center relative group/btn border-2 ${
                                 isJustAdded
-                                  ? 'bg-emerald-500 border-emerald-600 text-white scale-105 shadow-md ring-2 ring-emerald-300'
-                                  : 'bg-white border-sky-300 text-black hover:bg-amber-400 hover:border-amber-500 hover:shadow-sm'
+                                  ? 'bg-[#15803d] border-[#166534] text-white shadow-sm'
+                                  : 'bg-white border-sky-400/80 text-[#01223d] hover:bg-[#025b96] hover:border-[#ffe600] hover:text-white shadow-2xs'
                               }`}
-                              title={`اضغط لإضافة ${item.name} (${priceObj.label}) بسعر ${priceObj.price} ج.م`}
+                              title={`إضافة ${item.name} (${priceObj.label}) بسعر ${priceObj.price} ج.م`}
                             >
                               <span>{priceObj.price}</span>
-                              <span className="absolute -top-1.5 -right-1.5 opacity-0 group-hover/btn:opacity-100 text-[9px] bg-slate-950 text-amber-300 rounded-full w-3.5 h-3.5 flex items-center justify-center font-bold shadow">
-                                +
-                              </span>
                             </button>
                           </React.Fragment>
                         );
@@ -323,7 +290,6 @@ export const CustomerMenuView: React.FC<CustomerMenuViewProps> = ({
                       item.prices.map((p, pIdx) => {
                         const isJustAdded = lastAddedItem === `${item.id}-${p.label}`;
                         const isSidesMulti = item.categoryId === 'sides' && item.prices.length > 1;
-
                         const hasMeaningfulLabel =
                           item.categoryId !== 'crepes' &&
                           item.categoryId !== 'sweet-crepes' &&
@@ -337,8 +303,7 @@ export const CustomerMenuView: React.FC<CustomerMenuViewProps> = ({
                           return (
                             <span
                               key={pIdx}
-                              className="min-w-[56px] px-2 h-8 text-center font-black font-['Cairo'] text-[11.5px] rounded-lg flex items-center justify-center border border-sky-200 bg-sky-50 text-sky-900 select-none"
-                              title="متاح بالفرع — اضغط على الأسعار في الإدارة لتحديد السعر"
+                              className="min-w-[56px] px-2 h-9 text-center font-black font-['Cairo'] text-[12px] rounded-lg flex items-center justify-center border border-sky-300 bg-sky-100 text-[#012f52] select-none"
                             >
                               متاح
                             </span>
@@ -351,27 +316,24 @@ export const CustomerMenuView: React.FC<CustomerMenuViewProps> = ({
                             type="button"
                             onClick={() => handleAdd(item, p.label, p.price)}
                             className={`${
-                              isSidesMulti ? 'px-1.5 min-w-[46px]' : 'min-w-[48px] sm:min-w-[52px] px-2'
-                            } h-8 text-center font-black font-mono text-[15.5px] sm:text-[17px] rounded-lg cursor-pointer transition-all active:scale-90 flex items-center justify-center gap-0.5 relative group/btn border shadow-2xs ${
+                              isSidesMulti ? 'px-2 min-w-[54px]' : 'min-w-[56px] px-2.5'
+                            } h-9 text-center font-black font-['Cairo'] tabular-nums text-[17.5px] sm:text-[18.5px] rounded-lg cursor-pointer transition-all active:scale-95 flex items-center justify-center gap-0.5 border-2 group/btn ${
                               isJustAdded
-                                ? 'bg-emerald-500 border-emerald-600 text-white scale-105 shadow-md ring-2 ring-emerald-300'
-                                : 'bg-white border-sky-300 text-slate-950 hover:bg-amber-400 hover:border-amber-500 hover:shadow-sm'
+                                ? 'bg-[#15803d] border-[#166534] text-white shadow-sm'
+                                : 'bg-white border-sky-400/80 text-[#01223d] hover:bg-[#025b96] hover:border-[#ffe600] hover:text-white shadow-2xs'
                             }`}
                             title={
                               hasMeaningfulLabel
-                                ? `اضغط لإضافة ${item.name} (${p.label}) بسعر ${p.price} ج.م`
-                                : `اضغط لإضافة ${item.name} بسعر ${p.price} ج.م`
+                                ? `إضافة ${item.name} (${p.label}) بسعر ${p.price} ج.م`
+                                : `إضافة ${item.name} بسعر ${p.price} ج.م`
                             }
                           >
                             {isSidesMulti && (
-                              <span className="text-[10.5px] font-black text-sky-800 font-['Cairo']">
+                              <span className="text-[11px] font-black font-['Cairo'] text-[#025b96] group-hover/btn:text-white">
                                 {p.label === 'صغير' ? 'ص:' : p.label === 'وسط' ? 'و:' : 'ك:'}
                               </span>
                             )}
                             <span>{p.price}</span>
-                            <span className="absolute -top-1.5 -right-1.5 opacity-0 group-hover/btn:opacity-100 text-[9px] bg-slate-950 text-amber-300 rounded-full w-3.5 h-3.5 flex items-center justify-center font-bold shadow">
-                              +
-                            </span>
                           </button>
                         );
                       })
@@ -382,261 +344,229 @@ export const CustomerMenuView: React.FC<CustomerMenuViewProps> = ({
             })}
           </div>
         </div>
-      </div>
+      </section>
     );
   };
 
-  const bottomShowcaseItems = [
-    {
-      title: 'بيتزا إيطالي',
-      subtitle: 'موتزاريلا طبيعية',
-      image: FOOD_IMAGES.pizza,
-      targetCat: 'pizza'
-    },
-    {
-      title: 'فطاير',
-      subtitle: 'مورقة طازجة',
-      image: FOOD_IMAGES.feteer,
-      targetCat: 'savory-pies'
-    },
-    {
-      title: 'كريب | كونو',
-      subtitle: 'كرسبي وكونو مقرمش',
-      image: FOOD_IMAGES.crepeCloseUp,
-      targetCat: 'crepes'
-    },
-    {
-      title: 'مكرونات',
-      subtitle: 'وايت وريد صوص وجبن',
-      image: FOOD_IMAGES.pasta,
-      targetCat: 'pasta'
-    },
-    {
-      title: 'سندوتشات سوري',
-      subtitle: 'شاورما وفراخ مقرمشة',
-      image: FOOD_IMAGES.syrian,
-      targetCat: 'sandwiches'
-    },
-    {
-      title: 'سندوتشات برجر',
-      subtitle: 'لحم بلدي وشيدر',
-      image: FOOD_IMAGES.burger,
-      targetCat: 'sandwiches'
-    },
-    {
-      title: 'حواوشي إيطالي',
-      subtitle: 'ساده وموتزاريلا',
-      image: FOOD_IMAGES.syrian,
-      targetCat: 'hawawshi'
-    },
-    {
-      title: 'كالزوني إيطالي',
-      subtitle: 'محشو ومخبوز على الحجر',
-      image: FOOD_IMAGES.pizza,
-      targetCat: 'calzone'
-    }
+  const quickNavCategories = [
+    { title: 'بيتزا إيطالي', image: FOOD_IMAGES.pizza, targetCat: 'pizza' },
+    { title: 'فطاير حادق', image: FOOD_IMAGES.feteer, targetCat: 'savory-pies' },
+    { title: 'كريب | كونو', image: FOOD_IMAGES.crepeCloseUp, targetCat: 'crepes' },
+    { title: 'مكرونات', image: FOOD_IMAGES.pasta, targetCat: 'pasta' },
+    { title: 'سندوتشات', image: FOOD_IMAGES.syrian, targetCat: 'sandwiches' },
+    { title: 'فطاير حلو', image: FOOD_IMAGES.sweetFeteer, targetCat: 'sweet-pies' },
+    { title: 'حواوشي إيطالي', image: FOOD_IMAGES.hawawshi, targetCat: 'hawawshi' },
+    { title: 'كالزوني إيطالي', image: FOOD_IMAGES.calzone, targetCat: 'calzone' }
   ];
 
   return (
     <div
-      className="min-h-screen bg-gradient-to-b from-[#d8efff] via-[#bfe4fd] to-[#d6eeff] flex flex-col font-['Cairo',sans-serif] selection:bg-amber-400 selection:text-slate-950 pb-24"
+      className="min-h-screen flex flex-col font-['Cairo',sans-serif] selection:bg-[#025b96] selection:text-white pb-24"
+      style={{
+        background: 'radial-gradient(circle at 50% 8%, #e0f2fe 0%, #bae6fd 35%, #7dd3fc 75%, #38bdf8 100%)'
+      }}
       dir="rtl"
     >
-      {/* 1. COMPACT STICKY SEARCH & QUICK ORDER BAR */}
-      <div className="no-print sticky top-0 z-40 bg-[#01233c]/95 backdrop-blur-md border-b border-sky-400/50 px-3 sm:px-6 py-2 shadow-lg text-white">
-        <div className="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2.5">
-          {/* Quick Search Input */}
-          <div className="relative flex-1 min-w-[200px] sm:max-w-xs">
-            <Search size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-sky-300" />
+      {/* 1. CLEAN 3-ZONE TOP BAR (Brand + Search + Actions) */}
+      <header className="no-print sticky top-0 z-40 bg-[#012b4a]/95 backdrop-blur-md border-b-2 border-amber-400 px-3 sm:px-6 py-2 shadow-md text-white">
+        <div className="max-w-[1440px] mx-auto flex items-center justify-between gap-4 sm:gap-8">
+          {/* Zone 1: Brand Title */}
+          <a
+            href="#top"
+            className="text-lg sm:text-xl font-black text-white whitespace-nowrap shrink-0 tracking-wide hover:text-[#ffe600] transition-colors"
+          >
+            {restaurant.name}
+          </a>
+
+          {/* Zone 2: Quick Search */}
+          <div className="relative flex-1 max-w-md">
+            <Search size={15} className="absolute right-3 top-1/2 -translate-y-1/2 text-sky-200" />
             <input
               type="text"
-              placeholder="ابحث عن أي صنف في المنيو..."
+              placeholder="ابحث عن أي صنف..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-[#022f4f] border border-sky-400/40 rounded-xl pr-9 pl-7 py-1.5 text-xs text-white placeholder-sky-200/70 focus:outline-none focus:border-amber-400 font-['Cairo']"
+              className="w-full bg-[#023b63] border border-sky-400/50 rounded-lg pr-9 pl-7 py-1.5 text-sm text-white placeholder-sky-200/75 focus:outline-none focus:border-amber-400 font-['Cairo']"
             />
             {searchQuery && (
               <button
+                type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute left-2.5 top-1/2 -translate-y-1/2 text-sky-300 hover:text-white text-xs font-bold cursor-pointer"
+                aria-label="مسح البحث"
+                className="absolute left-2.5 top-1/2 -translate-y-1/2 text-sky-200 hover:text-white text-xs font-bold cursor-pointer"
               >
                 ✕
               </button>
             )}
           </div>
 
-          <div className="hidden lg:flex items-center gap-1.5 text-xs text-sky-200 font-bold">
-            <span>💡 اضغط على أي سعر لإضافته للفاتورة مباشرة</span>
-          </div>
-
-          {/* Direct Quick Call & WhatsApp & Cart */}
+          {/* Zone 3: Cart Action */}
           <div className="flex items-center gap-2 shrink-0">
-            <a
-              href={`https://wa.me/${restaurant.whatsappNumber}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs py-1.5 px-3 rounded-xl flex items-center gap-1.5 shadow-md transition-transform active:scale-95"
-            >
-              <MessageCircle size={14} />
-              <span>واتساب</span>
-            </a>
-
             <button
+              type="button"
               onClick={onOpenCart}
-              className="flex items-center gap-1.5 bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-slate-950 font-black text-xs px-3.5 py-1.5 rounded-xl shadow-md transition-transform active:scale-95 cursor-pointer"
+              className="flex items-center gap-2 bg-[#025b96] hover:bg-[#0369a1] border border-amber-400 text-white font-black text-xs sm:text-sm px-3.5 py-2 rounded-lg shadow-sm transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
-              <ShoppingBag size={14} />
+              <ShoppingBag size={15} className="text-[#ffe600]" />
               <span>الفاتورة</span>
               {totalCartCount > 0 && (
-                <span className="bg-slate-950 text-amber-300 text-[10px] px-1.5 py-0.5 rounded-full font-mono font-black">
-                  {totalCartCount}
+                <span className="font-['Cairo'] tabular-nums text-[#ffe600] font-black">
+                  ({totalCartCount})
                 </span>
               )}
             </button>
           </div>
         </div>
-      </div>
+      </header>
 
-      {/* 2. MAIN MODERN FLYER CONTAINER MATCHING REFERENCE DESIGN (image_1030ea15.png) */}
-      <main className="w-full max-w-[1440px] mx-auto px-2 sm:px-4 py-3 sm:py-4">
-        <div className="rounded-3xl border-3 border-sky-400 shadow-2xl overflow-hidden bg-gradient-to-b from-[#d8efff] via-[#c3e6fd] to-[#d9f0ff]">
-          
-          {/* TOP SAPPHIRE FLYER HEADER BANNER */}
-          <div className="bg-gradient-to-l from-[#012744] via-[#024778] to-[#012744] border-b-3 border-amber-400 px-4 sm:px-6 py-3.5 text-white relative overflow-hidden">
-            <div className="flex flex-col lg:flex-row items-center justify-between gap-4">
-              
-              {/* Right: Brand Title + Larger Circular Coin Logo + Specialty Pills */}
-              <div className="flex items-center gap-3.5 sm:gap-4 select-none">
-                <div className="w-24 h-24 sm:w-[116px] sm:h-[116px] rounded-full bg-gradient-to-b from-amber-300 via-amber-400 to-amber-600 p-1 border-2 border-white ring-2 ring-amber-300/60 flex items-center justify-center shadow-[0_10px_28px_rgba(0,0,0,0.45)] shrink-0">
+      {/* 2. MAIN MENU SHEET — SKY BLUE & DEEP NAVY WITH SUBTLE FOOD BACKDROP */}
+      <main id="top" className="w-full max-w-[1440px] mx-auto px-2 sm:px-4 py-3 sm:py-5">
+        <div
+          className="rounded-3xl border-4 border-sky-400 shadow-2xl overflow-hidden relative"
+          style={{
+            background: 'radial-gradient(circle at 50% 8%, #e0f2fe 0%, #bae6fd 35%, #7dd3fc 75%, #38bdf8 100%)'
+          }}
+        >
+          {/* TOP HERO HEADER — DEEP NAVY SKY-BLUE WITH GOLD BORDER & SUBTLE FOOD DETAILS */}
+          <div className="relative bg-gradient-to-r from-[#01223d] via-[#013b66] to-[#01223d] border-b-4 border-amber-400 px-4 sm:px-7 py-5 overflow-hidden text-white">
+            {/* Subtle Food Photography Details in the Top Background */}
+            <div className="absolute inset-0 pointer-events-none select-none overflow-hidden">
+              <img
+                src={FOOD_IMAGES.pizzaPullBg}
+                alt=""
+                referrerPolicy="no-referrer"
+                className="absolute -right-8 -top-6 w-80 sm:w-[440px] h-full object-cover opacity-15"
+              />
+              <img
+                src={FOOD_IMAGES.pasta}
+                alt=""
+                referrerPolicy="no-referrer"
+                className="hidden md:block absolute left-10 -bottom-6 w-72 h-full object-cover opacity-15"
+              />
+              <div className="absolute inset-0 bg-gradient-to-l from-[#01223d]/85 via-[#013b66]/80 to-[#01223d]/85" />
+            </div>
+
+            <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-4">
+              {/* Right: Logo + Bold Brand Wordmark */}
+              <div className="flex items-center gap-4">
+                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-b from-[#ffe600] via-[#fbbf24] to-[#b45309] p-1 border-2 border-white shadow-lg shrink-0">
                   <div className="w-full h-full rounded-full overflow-hidden bg-[#4a2612]">
                     <img
                       src={FOOD_IMAGES.brandLogoCoin}
                       alt={restaurant.name}
-                      className="w-full h-full object-cover scale-[1.15] brightness-[1.06] contrast-[1.09] saturate-[1.08]"
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover scale-[1.14]"
                     />
                   </div>
                 </div>
                 <div className="text-right">
-                  <div className="flex items-center gap-2 sm:gap-2.5">
-                    <span className="text-amber-400 text-xl sm:text-2xl font-black">★</span>
-                    <div className="flex items-center gap-2 sm:gap-2.5" aria-label={restaurant.name}>
-                      <span className="text-2xl sm:text-4xl font-black text-white font-['Cairo'] leading-none drop-shadow-[0_3px_6px_rgba(0,0,0,0.9)]">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[#ffe600] text-xl sm:text-2xl font-black">★</span>
+                    <div className="flex items-center gap-2" aria-label={restaurant.name}>
+                      <span className="text-2xl sm:text-4xl font-black text-white font-['Cairo'] leading-none drop-shadow">
                         بيتزا
                       </span>
                       <SalsabeelWordmark
                         variant="red-white"
-                        idPrefix="cust-hdr"
-                        className="h-16 sm:h-[78px] w-auto -my-2.5 drop-shadow-[0_3px_6px_rgba(0,0,0,0.65)]"
+                        idPrefix="cust-sky-hdr"
+                        className="h-14 sm:h-[72px] w-auto -my-2 drop-shadow-[0_2px_6px_rgba(0,0,0,0.45)]"
                       />
                     </div>
-                    <span className="text-amber-400 text-xl sm:text-2xl font-black">★</span>
+                    <span className="text-[#ffe600] text-xl sm:text-2xl font-black">★</span>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2 mt-2 text-xs sm:text-sm">
-                    <span className="font-bold text-white/95">{restaurant.tagline}</span>
-                    <span className="hidden sm:inline text-sky-400">•</span>
-                    <div className="hidden sm:flex items-center gap-1.5">
-                      <span className="inline-flex items-center gap-1 bg-white/10 border border-sky-300/30 rounded-full px-2 py-0.5 text-[11px] font-bold text-sky-100">
-                        <img src={FOOD_IMAGES.pizza} alt="" className="w-4 h-4 rounded-full object-cover" />
-                        بيتزا إيطالي
-                      </span>
-                      <span className="inline-flex items-center gap-1 bg-white/10 border border-sky-300/30 rounded-full px-2 py-0.5 text-[11px] font-bold text-sky-100">
-                        <img src={FOOD_IMAGES.feteer} alt="" className="w-4 h-4 rounded-full object-cover" />
-                        فطاير
-                      </span>
-                      <span className="inline-flex items-center gap-1 bg-white/10 border border-sky-300/30 rounded-full px-2 py-0.5 text-[11px] font-bold text-sky-100">
-                        <img src={FOOD_IMAGES.crepeCloseUp} alt="" className="w-4 h-4 rounded-full object-cover" />
-                        كريب مقرمش
-                      </span>
-                    </div>
-                  </div>
+                  <p className="text-sm sm:text-base font-black text-[#ffe600] mt-1.5 drop-shadow-[0_1px_2px_rgba(0,0,0,0.75)]">
+                    {restaurant.tagline}
+                  </p>
                 </div>
               </div>
 
-              {/* Center: Location Pill */}
-              <div className="bg-[#011c32]/90 border border-sky-300/50 rounded-2xl px-4 py-2 flex items-center gap-2.5 shadow-inner">
-                <div className="w-8 h-8 rounded-xl bg-amber-400/20 border border-amber-400/60 flex items-center justify-center shrink-0">
-                  <MapPin size={16} className="text-amber-300" />
-                </div>
+              {/* Center: Branch Address */}
+              <div className="bg-[#08223d]/90 border border-sky-300/60 rounded-2xl px-4 py-2.5 flex items-center gap-2.5 shadow-md">
+                <MapPin size={18} className="text-[#ffe600] shrink-0" />
                 <div className="text-right">
-                  <div className="text-[10.5px] font-bold text-sky-200">مقر وموقع المحل:</div>
-                  <div className="text-xs sm:text-sm font-black text-white">{restaurant.address}</div>
+                  <div className="text-[11px] font-bold text-sky-200">مقر وموقع المحل:</div>
+                  <div className="text-sm font-black text-white">{restaurant.address}</div>
                 </div>
               </div>
 
-              {/* Left: Golden Delivery & Vodafone Cash Banner */}
-              <div className="bg-gradient-to-r from-[#ffe600] to-[#ffd000] border-2 border-amber-200 rounded-2xl px-3.5 py-2 text-slate-950 shadow-lg flex items-center gap-3">
+              {/* Left: Bright Yellow Delivery & Vodafone Cash Card */}
+              <div className="bg-[#ffe600] border-2 border-white rounded-2xl px-4 py-2.5 text-slate-950 shadow-lg flex items-center gap-3">
                 <div className="text-right space-y-1">
-                  <div className="text-[10.5px] font-black text-red-950">
+                  <div className="text-[11px] font-black text-[#7f1d1d]">
                     أرقام الدليفري والطلبات السريعة:
                   </div>
-                  <div className="flex flex-wrap items-center gap-2 font-mono font-black text-base sm:text-lg text-slate-950 leading-none" dir="ltr">
-                    <a href="tel:01159001520" className="hover:text-red-800 transition-colors">
+                  <div className="flex flex-wrap items-center gap-2 font-['Cairo'] tabular-nums font-black text-base sm:text-lg text-slate-950 leading-none" dir="ltr">
+                    <a href="tel:01159001520" className="hover:text-[#012f52] transition-colors">
                       01159001520
                     </a>
-                    <span className="text-red-800">-</span>
-                    <div className="inline-flex items-center gap-1.5">
-                      <a href="tel:01094450011" className="hover:text-red-800 transition-colors">
-                        01094450011
-                      </a>
-                      <button
-                        type="button"
-                        onClick={handleCopyCash}
-                        className="bg-gradient-to-r from-red-700 to-red-600 hover:from-red-800 hover:to-red-700 text-white rounded-lg px-2 py-0.5 inline-flex items-center gap-1 text-[10.5px] font-['Cairo'] font-black shadow-xs transition-all active:scale-95 cursor-pointer"
-                        dir="rtl"
-                        title="اضغط لنسخ رقم فودافون كاش"
-                      >
-                        <Wallet size={11} className="text-amber-300 shrink-0" />
-                        <span>{copiedCash ? 'تم النسخ' : 'فودافون كاش'}</span>
-                        {copiedCash ? (
-                          <Check size={10} className="text-emerald-300" />
-                        ) : (
-                          <Copy size={10} className="text-white/85" />
-                        )}
-                      </button>
-                    </div>
+                    <span className="text-[#7f1d1d]">-</span>
+                    <a href="tel:01094450011" className="hover:text-[#012f52] transition-colors">
+                      01094450011
+                    </a>
+                    <button
+                      type="button"
+                      onClick={handleCopyCash}
+                      className="bg-[#b91c1c] hover:bg-[#991b1b] text-white rounded-lg px-2.5 py-1 inline-flex items-center gap-1 text-[11px] font-['Cairo'] font-black cursor-pointer transition-colors shadow-xs"
+                      dir="rtl"
+                      title="اضغط لنسخ رقم فودافون كاش"
+                    >
+                      <Wallet size={12} />
+                      <span>{copiedCash ? 'تم النسخ' : 'فودافون كاش'}</span>
+                      {copiedCash ? <Check size={11} /> : <Copy size={11} />}
+                    </button>
                   </div>
                 </div>
-                <div className="w-9 h-9 rounded-full bg-red-900 text-amber-300 flex items-center justify-center shadow shrink-0">
-                  <Phone size={16} />
+                <div className="w-9 h-9 rounded-full bg-[#7f1d1d] text-[#ffe600] flex items-center justify-center shrink-0">
+                  <Phone size={18} />
                 </div>
               </div>
-
             </div>
           </div>
 
-          {/* QUICK-ACCESS TOP CATEGORY NAVIGATION STRIP (Immediately Visible on Open) */}
-          <div className="px-2.5 sm:px-4 pt-3 pb-1">
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5">
-              {bottomShowcaseItems.map((card, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => scrollToCategory(card.targetCat)}
-                  className="bg-white/95 hover:bg-white backdrop-blur-sm border-2 border-sky-300 hover:border-amber-400 rounded-2xl p-2 sm:p-2.5 flex items-center justify-between gap-2 shadow-sm hover:shadow-md transition-all hover:-translate-y-0.5 text-right cursor-pointer group"
-                >
-                  <div className="min-w-0">
-                    <div className="text-xs sm:text-sm font-black text-[#012f52] group-hover:text-amber-700 truncate">
+          {/* QUICK-ACCESS CATEGORY NAVIGATION BAR */}
+          <nav
+            aria-label="أقسام المنيو"
+            className="px-3 sm:px-5 pt-3.5 pb-3 border-b-2 border-sky-400/80 bg-[#e0f2fe]/90"
+          >
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5">
+              {quickNavCategories.map((card, idx) => {
+                const isActive = activeNavCat === card.targetCat;
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => scrollToCategory(card.targetCat)}
+                    className={`rounded-xl px-3 py-2 flex items-center justify-between gap-2 border-2 transition-all active:scale-[0.98] active:bg-[#012f52] active:text-white cursor-pointer group whitespace-nowrap ${
+                      isActive
+                        ? 'bg-[#025b96] text-white border-[#012f52] shadow-md'
+                        : 'bg-gradient-to-b from-[#bae6fd] to-[#7dd3fc] hover:bg-none hover:bg-[#025b96] text-slate-950 hover:text-white border-[#0284c7]/75 hover:border-[#012f52] shadow-sm hover:shadow-md'
+                    }`}
+                  >
+                    <span
+                      className={`text-[14.5px] sm:text-[15.5px] font-black truncate transition-colors ${
+                        isActive ? 'text-white' : 'text-slate-950 group-hover:text-white'
+                      }`}
+                    >
                       {card.title}
-                    </div>
-                    <div className="text-[10.5px] sm:text-[11px] font-bold text-slate-600 truncate mt-0.5">
-                      {card.subtitle}
-                    </div>
-                  </div>
-                  <img
-                    src={card.image}
-                    alt={card.title}
-                    className="w-11 h-11 sm:w-12 sm:h-12 rounded-full object-cover border-2 border-amber-400/80 shadow-xs shrink-0"
-                  />
-                </button>
-              ))}
+                    </span>
+                    <img
+                      src={card.image}
+                      alt=""
+                      referrerPolicy="no-referrer"
+                      className={`w-8 h-8 rounded-full object-cover border-2 shadow-xs shrink-0 bg-slate-900 ${
+                        isActive ? 'border-white' : 'border-amber-400 group-hover:border-white'
+                      }`}
+                    />
+                  </button>
+                );
+              })}
             </div>
-          </div>
+          </nav>
 
-          {/* 4-COLUMN MENU BODY */}
+          {/* 4-COLUMN VERTICAL MENU BLOCKS (RTL: Right to Left) */}
           <div className="p-2.5 sm:p-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 items-start">
-              
-              {/* Column 1 (Right): بيتزا إيطالي + السلطات والإضافات */}
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3.5 items-start">
+              {/* Column 1 (Far Right): بيتزا إيطالي + السلطات والإضافات */}
               <div className="flex flex-col">
                 {renderSection(pizzaCategory)}
                 {renderSection(sidesCategory)}
@@ -654,111 +584,89 @@ export const CustomerMenuView: React.FC<CustomerMenuViewProps> = ({
                 {renderSection(sandwichesCategory)}
               </div>
 
-              {/* Column 4 (Left): كريب حادق + كريب حلو */}
+              {/* Column 4 (Far Left): كريب | كونو + كريب حلو */}
               <div className="flex flex-col">
                 {renderSection(crepesCategory)}
                 {renderSection(sweetCrepesCategory)}
               </div>
-
             </div>
 
-            {/* FEATURED 2-COLUMN SECTION: حواوشي + كالزوني */}
-            {(hawawshiCategory || calzoneCategory) && (
-              <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
+            {/* SECONDARY 2/3-COLUMN ROW: حواوشي إيطالي + كالزوني إيطالي + عصائر و آيس كريم */}
+            {(hawawshiCategory || calzoneCategory || juicesCategory) && (
+              <div className="mt-4 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5 items-start">
                 {renderSection(hawawshiCategory)}
                 {renderSection(calzoneCategory)}
+                {renderSection(juicesCategory)}
               </div>
             )}
           </div>
 
-          {/* BOTTOM SKY BLUE BRAND FOOTER BAR */}
-          <div className="bg-gradient-to-r from-[#5ab4f2] via-[#75c4fa] to-[#5ab4f2] border-t-2 border-sky-300 px-4 py-2.5 text-slate-950 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs font-black">
+          {/* CLEAN SKY/NAVY FOOTER */}
+          <footer className="bg-[#012b4a] border-t-4 border-amber-400 px-5 py-3 text-sky-100 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs font-bold">
             <div className="flex items-center gap-2">
-              <span className="text-[#012f52]">★</span>
-              <div className="inline-flex items-center gap-1.5" aria-label={restaurant.name}>
-                <span className="font-black text-sm sm:text-base text-[#012f52]">بيتزا</span>
-                <SalsabeelWordmark variant="red-white" idPrefix="cust-ftr" className="h-9 sm:h-10 w-auto -my-1.5" />
-              </div>
-              <span>•</span>
-              <span className="font-extrabold text-[#012f52]">{restaurant.tagline}</span>
-              <span className="text-[#012f52]">★</span>
+              <span className="text-[#ffe600]">★</span>
+              <span className="font-black text-sm text-white">{restaurant.name}</span>
+              <span>·</span>
+              <span>{restaurant.tagline}</span>
+              <span className="text-[#ffe600]">★</span>
             </div>
 
             <div className="flex items-center gap-1.5">
-              <MapPin size={13} className="text-[#012f52]" />
-              <span>{restaurant.address}</span>
+              <MapPin size={13} className="text-[#ffe600]" />
+              <span className="text-white">{restaurant.address}</span>
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-2 font-mono" dir="ltr">
-              <Phone size={13} className="text-[#012f52]" />
-              <a href="tel:01159001520" className="hover:underline">01159001520</a>
-              <span>-</span>
-              <div className="inline-flex items-center gap-1.5">
-                <a href="tel:01094450011" className="hover:underline">01094450011</a>
-                <button
-                  type="button"
-                  onClick={handleCopyCash}
-                  className="bg-red-700 hover:bg-red-800 text-white px-2 py-0.5 rounded-full inline-flex items-center gap-1 text-[10.5px] font-['Cairo'] font-black shadow-xs transition-colors cursor-pointer"
-                  dir="rtl"
-                  title="اضغط لنسخ رقم فودافون كاش"
-                >
-                  <Wallet size={10} className="text-amber-300" />
-                  <span>{copiedCash ? 'تم النسخ' : 'فودافون كاش'}</span>
-                  {copiedCash && <Check size={10} className="text-emerald-300" />}
-                </button>
-              </div>
+            <div className="flex items-center gap-3 font-['Cairo'] tabular-nums text-[#ffe600]" dir="ltr">
+              <a href="tel:01159001520" className="hover:text-white">
+                01159001520
+              </a>
+              <span>·</span>
+              <a href="tel:01094450011" className="hover:text-white">
+                01094450011
+              </a>
             </div>
-          </div>
-
+          </footer>
         </div>
       </main>
 
-      {/* 3. STICKY FLOATING LIVE BILL CALCULATOR BAR */}
-      <div className="no-print fixed bottom-3 sm:bottom-5 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-3xl">
-        <div className="bg-[#01253e]/95 backdrop-blur-md border-2 border-amber-400 rounded-3xl p-3 sm:p-3.5 shadow-2xl shadow-slate-950/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-right text-white">
-          <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-start">
-            <div className="w-11 h-11 rounded-2xl bg-amber-400 text-slate-950 font-black flex items-center justify-center shrink-0 shadow-lg text-xl">
-              🧾
-            </div>
-            <div className="flex flex-col">
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-slate-300">
-                  {totalCartCount === 0
-                    ? 'اضغط على أي سعر لإضافته للفاتورة'
-                    : `سلة طلبك: (${totalCartCount} وجبة)`}
-                </span>
-                {totalCartCount > 0 && (
-                  <span className="text-[10px] bg-emerald-500/30 text-emerald-300 px-2 py-0.5 rounded-full font-bold">
-                    حساب مباشر ✨
-                  </span>
-                )}
+      {/* 3. COMPACT STICKY BOTTOM ORDER BAR */}
+      <div className="no-print fixed bottom-2.5 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-3xl">
+        <div className="bg-[#01223d]/95 backdrop-blur-md border-2 border-amber-400 rounded-2xl px-4 py-2.5 shadow-2xl flex items-center justify-between gap-3 text-white">
+          <div className="flex items-center gap-3">
+            <div className="text-right">
+              <div className="text-[11px] font-bold text-sky-200">
+                {totalCartCount === 0
+                  ? 'اضغط على أي سعر لإضافته للفاتورة'
+                  : `سلة الطلبات (${totalCartCount} صنف)`}
               </div>
-              <div className="flex items-baseline gap-1.5 mt-0.5">
-                <span className="text-xs text-slate-300 font-bold">إجمالي الفاتورة:</span>
-                <span className="text-2xl sm:text-3xl font-black font-mono text-emerald-400">
-                  {cart.reduce((sum, item) => sum + item.price * item.quantity, 0)}
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-xs text-sky-100 font-bold">الإجمالي:</span>
+                <span className="text-xl sm:text-2xl font-black font-['Cairo'] tabular-nums text-[#ffe600]">
+                  {totalCartPrice}
                 </span>
-                <span className="text-xs font-black text-amber-300">ج.م</span>
+                <span className="text-xs font-black text-sky-100">ج.م</span>
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 w-full sm:w-auto shrink-0 justify-end">
+          <div className="flex items-center gap-2 shrink-0">
             <a
-              href="tel:01159001520"
-              className="hidden lg:flex py-2.5 px-3 rounded-2xl bg-[#011a2c] hover:bg-[#022947] border border-amber-400 text-amber-300 font-black text-xs items-center gap-1.5 shadow-sm transition-transform active:scale-95"
-              title="اتصال هاتفي مباشر"
+              href={`https://wa.me/${restaurant.whatsappNumber}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden sm:flex py-2 px-3 rounded-lg bg-[#15803d] hover:bg-[#166534] text-white font-black text-xs items-center gap-1.5 whitespace-nowrap"
             >
-              <Phone size={13} className="text-amber-400" />
-              <span dir="ltr">01159001520</span>
+              <MessageCircle size={14} />
+              <span>واتساب</span>
             </a>
 
             <button
+              type="button"
               onClick={onOpenCart}
-              className="flex-1 sm:flex-initial py-3 px-5 rounded-2xl bg-gradient-to-r from-emerald-500 via-emerald-600 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xl shadow-emerald-600/30 transition-transform active:scale-95 cursor-pointer"
+              className="py-2 px-4 rounded-lg bg-[#025b96] hover:bg-[#0369a1] border border-amber-400 text-white font-black text-xs sm:text-sm flex items-center gap-2 cursor-pointer whitespace-nowrap"
             >
-              <ShoppingBag size={16} />
-              <span>عرض الفاتورة وإرسال الطلب 🛒</span>
+              <ShoppingBag size={15} className="text-[#ffe600]" />
+              <span>عرض الفاتورة</span>
             </button>
           </div>
         </div>

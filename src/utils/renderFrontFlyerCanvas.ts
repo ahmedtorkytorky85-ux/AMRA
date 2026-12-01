@@ -1,6 +1,7 @@
 import { MenuCategory, MenuItem, RestaurantInfo } from '../types/menu';
+import { stretchArabicWithKashida } from './arabicKashida';
 
-export type FlyerPaperTheme = 'sky-blue' | 'ice-blue' | 'radial-burgundy' | 'clean-white' | 'calm-cream';
+export type FlyerPaperTheme = 'classic-beige' | 'sky-blue' | 'ice-blue' | 'radial-burgundy' | 'clean-white' | 'calm-cream';
 export type FlyerZoomLevel = 'normal' | 'large' | 'huge';
 
 export interface RenderFrontFlyerOptions {
@@ -19,6 +20,7 @@ export interface RenderFrontFlyerOptions {
     crepeCloseUp: string;
     pasta: string;
     syrian: string;
+    pizzaPullBg?: string;
   };
 }
 
@@ -143,8 +145,10 @@ export async function renderFrontFlyerToCanvas(
   };
 
   const wordmarkDataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(WORDMARK_RED_WHITE_SVG)}`;
-  const [wordmarkImg, ...loadedBadges] = await Promise.all([
+  const [wordmarkImg, bgTopRightImg, bgTopLeftImg, ...loadedBadges] = await Promise.all([
     loadImageSafe(wordmarkDataUrl),
+    foodImages.pizzaPullBg ? loadImageSafe(foodImages.pizzaPullBg) : Promise.resolve(null),
+    loadImageSafe(foodImages.pasta),
     ...Object.entries(badgeSrcByCat).map(async ([catId, src]) => [catId, await loadImageSafe(src)] as const)
   ]);
 
@@ -168,6 +172,7 @@ export async function renderFrontFlyerToCanvas(
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
 
+  const isClassicBeige = paperTheme === 'classic-beige';
   const isSkyBlue = paperTheme === 'sky-blue';
   const isIceBlue = paperTheme === 'ice-blue';
   const isCleanWhite = paperTheme === 'clean-white';
@@ -175,7 +180,9 @@ export async function renderFrontFlyerToCanvas(
 
   // Theme Palette matching PrintMenuView.tsx
   const theme = {
-    pageBorder: isSkyBlue
+    pageBorder: isClassicBeige
+      ? '#8e785f'
+      : isSkyBlue
       ? '#7dd3fc'
       : isIceBlue
       ? '#38bdf8'
@@ -184,7 +191,9 @@ export async function renderFrontFlyerToCanvas(
       : isCalmCream
       ? '#cbaf8b'
       : '#730909',
-    cardOuterBg: isSkyBlue
+    cardOuterBg: isClassicBeige
+      ? '#fdfbf7'
+      : isSkyBlue
       ? '#09223d'
       : isIceBlue
       ? '#e0f2fe'
@@ -193,7 +202,9 @@ export async function renderFrontFlyerToCanvas(
       : isCalmCream
       ? '#fffaf0'
       : '#180202',
-    cardBorder: isSkyBlue
+    cardBorder: isClassicBeige
+      ? '#a8947b'
+      : isSkyBlue
       ? 'rgba(56, 189, 248, 0.85)'
       : isIceBlue
       ? '#38bdf8'
@@ -202,7 +213,9 @@ export async function renderFrontFlyerToCanvas(
       : isCalmCream
       ? '#cbaf8b'
       : 'rgba(245, 158, 11, 0.7)',
-    headerStops: isSkyBlue
+    headerStops: isClassicBeige
+      ? ['#881337', '#991B1B', '#881337']
+      : isSkyBlue
       ? ['#03446a', '#0284c7', '#03446a']
       : isIceBlue
       ? ['#012f52', '#025b96', '#012f52']
@@ -211,32 +224,128 @@ export async function renderFrontFlyerToCanvas(
       : isCalmCream
       ? ['#8b4513', '#a0522d', '#8b4513']
       : ['#981414', '#c61b1b', '#981414'],
-    headerBottomBorder: isIceBlue ? '#fbbf24' : isSkyBlue ? 'rgba(56, 189, 248, 0.5)' : 'rgba(127, 29, 29, 0.5)',
-    cardBodyTop: isSkyBlue ? '#082038' : isIceBlue ? '#f0f9ff' : isCleanWhite ? '#ffffff' : isCalmCream ? '#fffaf0' : '#120101',
-    cardBodyBot: isSkyBlue ? '#06192d' : isIceBlue ? '#f0f9ff' : isCleanWhite ? '#ffffff' : isCalmCream ? '#fffaf0' : '#120101',
-    sizeRowBg: isSkyBlue ? '#041424' : isIceBlue ? '#bae6fd' : isCleanWhite ? '#f5f5f5' : isCalmCream ? '#fef3c7' : '#450a0a',
-    sizeRowBorder: isSkyBlue ? '#0284c7' : isIceBlue ? '#38bdf8' : isCleanWhite ? '#d4d4d4' : isCalmCream ? '#fcd34d' : '#7f1d1d',
-    sizeRowLabel: isSkyBlue ? '#bae6fd' : isIceBlue ? '#000000' : isCleanWhite ? '#000000' : '#fcd34d',
-    sizeRowCol: isSkyBlue ? '#ffffff' : isIceBlue ? '#000000' : isCleanWhite ? '#000000' : '#fde68a',
-    itemName: isSkyBlue ? '#ffffff' : isIceBlue ? '#000000' : isCleanWhite ? '#000000' : isCalmCream ? '#2b1704' : '#ffffff',
-    priceColor: isSkyBlue ? '#facc18' : isIceBlue ? '#000000' : isCleanWhite ? '#b91c1c' : '#facc18',
-    leaderColor: isSkyBlue
+    headerBottomBorder: isClassicBeige
+      ? '#d4a359'
+      : isIceBlue
+      ? '#fbbf24'
+      : isSkyBlue
+      ? 'rgba(56, 189, 248, 0.5)'
+      : 'rgba(127, 29, 29, 0.5)',
+    cardBodyTop: isClassicBeige
+      ? '#faf6ee'
+      : isSkyBlue
+      ? '#082038'
+      : isIceBlue
+      ? '#f0f9ff'
+      : isCleanWhite
+      ? '#ffffff'
+      : isCalmCream
+      ? '#fffaf0'
+      : '#120101',
+    cardBodyBot: isClassicBeige
+      ? '#faf6ee'
+      : isSkyBlue
+      ? '#06192d'
+      : isIceBlue
+      ? '#f0f9ff'
+      : isCleanWhite
+      ? '#ffffff'
+      : isCalmCream
+      ? '#fffaf0'
+      : '#120101',
+    sizeRowBg: isClassicBeige
+      ? '#ebe4d6'
+      : isSkyBlue
+      ? '#041424'
+      : isIceBlue
+      ? '#bae6fd'
+      : isCleanWhite
+      ? '#f5f5f5'
+      : isCalmCream
+      ? '#fef3c7'
+      : '#450a0a',
+    sizeRowBorder: isClassicBeige
+      ? 'rgba(153, 27, 27, 0.45)'
+      : isSkyBlue
+      ? '#0284c7'
+      : isIceBlue
+      ? '#38bdf8'
+      : isCleanWhite
+      ? '#d4d4d4'
+      : isCalmCream
+      ? '#fcd34d'
+      : '#7f1d1d',
+    sizeRowLabel: isClassicBeige
+      ? '#7f1d1d'
+      : isSkyBlue
+      ? '#bae6fd'
+      : isIceBlue
+      ? '#000000'
+      : isCleanWhite
+      ? '#000000'
+      : '#fcd34d',
+    sizeRowCol: isClassicBeige
+      ? '#1c1917'
+      : isSkyBlue
+      ? '#ffffff'
+      : isIceBlue
+      ? '#000000'
+      : isCleanWhite
+      ? '#000000'
+      : '#fde68a',
+    itemName: isClassicBeige
+      ? '#1c1917'
+      : isSkyBlue
+      ? '#ffffff'
+      : isIceBlue
+      ? '#000000'
+      : isCleanWhite
+      ? '#000000'
+      : isCalmCream
+      ? '#2b1704'
+      : '#ffffff',
+    priceColor: isClassicBeige
+      ? '#881337'
+      : isSkyBlue
+      ? '#facc18'
+      : isIceBlue
+      ? '#000000'
+      : isCleanWhite
+      ? '#b91c1c'
+      : '#facc18',
+    leaderColor: isClassicBeige
+      ? 'rgba(140, 122, 101, 0.65)'
+      : isSkyBlue
       ? 'rgba(56, 189, 248, 0.4)'
       : isIceBlue
       ? 'rgba(56, 189, 248, 0.72)'
       : isCleanWhite
       ? '#d4d4d4'
       : 'rgba(153, 27, 27, 0.45)',
-    comboBg: isSkyBlue
+    comboBg: isClassicBeige
+      ? '#f5ebd6'
+      : isSkyBlue
       ? '#0e3459'
       : isIceBlue
       ? '#fef3c7'
       : isCleanWhite
       ? 'rgba(254, 243, 199, 0.92)'
       : 'rgba(120, 53, 15, 0.4)',
-    comboBorder: isSkyBlue ? 'rgba(251, 191, 36, 0.8)' : isIceBlue ? '#fbbf24' : '#f59e0b',
-    footerBorder: isIceBlue ? '#38bdf8' : isSkyBlue ? 'rgba(125, 211, 252, 0.7)' : 'rgba(185, 28, 28, 0.5)',
-    footerText: isSkyBlue ? '#e0f2fe' : '#0f172a'
+    comboBorder: isClassicBeige
+      ? '#c7a97b'
+      : isSkyBlue
+      ? 'rgba(251, 191, 36, 0.8)'
+      : isIceBlue
+      ? '#fbbf24'
+      : '#f59e0b',
+    footerBorder: isClassicBeige
+      ? 'rgba(153, 27, 27, 0.6)'
+      : isIceBlue
+      ? '#38bdf8'
+      : isSkyBlue
+      ? 'rgba(125, 211, 252, 0.7)'
+      : 'rgba(185, 28, 28, 0.5)',
+    footerText: isClassicBeige ? '#1c1917' : isSkyBlue ? '#e0f2fe' : '#0f172a'
   };
 
   // 1. Page Background + Rounded Frame
@@ -244,7 +353,25 @@ export async function renderFrontFlyerToCanvas(
   traceRoundedRect(ctx, 2, 2, masterWidth - 4, masterHeight - 4, 24);
   ctx.clip();
 
-  if (isSkyBlue) {
+  if (isClassicBeige) {
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, masterHeight);
+    bgGrad.addColorStop(0, '#eae4d8');
+    bgGrad.addColorStop(0.48, '#f4efe4');
+    bgGrad.addColorStop(1, '#e6dfd1');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, masterWidth, masterHeight);
+
+    // Subtle translucent food photography accents in top corners
+    ctx.save();
+    ctx.globalAlpha = 0.09;
+    if (bgTopRightImg && bgTopRightImg.naturalWidth > 0) {
+      ctx.drawImage(bgTopRightImg, masterWidth - 360, -20, 380, 240);
+    }
+    if (bgTopLeftImg && bgTopLeftImg.naturalWidth > 0) {
+      ctx.drawImage(bgTopLeftImg, -20, -20, 320, 220);
+    }
+    ctx.restore();
+  } else if (isSkyBlue) {
     const bgGrad = ctx.createRadialGradient(
       masterWidth * 0.5,
       masterHeight * 0.1,
@@ -283,7 +410,7 @@ export async function renderFrontFlyerToCanvas(
   }
 
   // Subtle ambient dot pattern
-  ctx.fillStyle = 'rgba(2, 132, 199, 0.12)';
+  ctx.fillStyle = isClassicBeige ? 'rgba(142, 120, 95, 0.14)' : 'rgba(2, 132, 199, 0.12)';
   for (let gx = 12; gx < masterWidth; gx += 24) {
     for (let gy = 12; gy < masterHeight; gy += 24) {
       ctx.beginPath();
@@ -332,7 +459,9 @@ export async function renderFrontFlyerToCanvas(
     h: number
   ) => {
     const isMajor = majorIds.has(cat.id);
-    const hasMultipleSizes = Boolean(cat.sizeLabels && cat.sizeLabels.length > 1);
+    const isSides = cat.id === 'sides';
+    const effectiveSizeLabels = isSides ? ['وسط', 'كبير'] : cat.sizeLabels;
+    const hasMultipleSizes = Boolean(effectiveSizeLabels && effectiveSizeLabels.length > 1);
 
     // Card Shadow + Body
     ctx.save();
@@ -458,26 +587,32 @@ export async function renderFrontFlyerToCanvas(
     const isNormal = zoomLevel === 'normal';
     const baseColW = !isSquare
       ? isHuge
-        ? 40
+        ? 48
         : isNormal
-        ? 36
-        : 38
+        ? 42
+        : 45
       : isHuge
-      ? 43
+      ? 51
       : isNormal
-      ? 38
-      : 41;
-    const wideColW = isSquare ? 75 : 66;
-    const isCrepesSplit = cat.id === 'crepes' && Boolean(cat.sizeLabels && cat.sizeLabels.length > 1);
+      ? 45
+      : 48;
+    const wideColW = isSquare ? 78 : 70;
+    const isCrepesSplit = cat.id === 'crepes' && Boolean(effectiveSizeLabels && effectiveSizeLabels.length > 1);
     const colGap = isCrepesSplit ? 10 : 4;
 
-    const sizeCols = hasMultipleSizes && cat.sizeLabels ? cat.sizeLabels : null;
+    const sizeCols = hasMultipleSizes && effectiveSizeLabels ? effectiveSizeLabels : null;
     const getColWidth = (lbl: string) => (lbl.trim().length > 5 ? wideColW : baseColW);
     const maxItemPricesCount = catItems.reduce((mx, it) => Math.max(mx, it.prices.length), 1);
-    const singleCatColW = cat.id === 'sides' ? baseColW + 14 : baseColW + 6;
-    const totalPriceAreaW = sizeCols
+    const singleCatColW = isSides ? baseColW : baseColW + 8;
+    const totalPriceAreaW = isSides
+      ? Math.max(sizeCols?.length || 2, maxItemPricesCount) * baseColW +
+        Math.max(0, Math.max(sizeCols?.length || 2, maxItemPricesCount) - 1) * colGap
+      : sizeCols
       ? sizeCols.reduce((acc, lbl, idx) => acc + getColWidth(lbl) + (idx > 0 ? colGap : 0), 0)
       : maxItemPricesCount * singleCatColW + Math.max(0, maxItemPricesCount - 1) * colGap;
+    const headerPriceAreaW = sizeCols
+      ? sizeCols.reduce((acc, lbl, idx) => acc + getColWidth(lbl) + (idx > 0 ? colGap : 0), 0)
+      : totalPriceAreaW;
 
     // Size Header Row
     const sizeRowH = sizeCols ? 25 : 0;
@@ -487,7 +622,7 @@ export async function renderFrontFlyerToCanvas(
       ctx.fillRect(innerX + 1, curY + sizeRowH - 2, innerW - 2, 2);
 
       // Right label: الصنف
-      const sizeTitleSize = !isSquare ? 13.5 : 15;
+      const sizeTitleSize = !isSquare ? 14.5 : 16;
       ctx.save();
       ctx.direction = 'rtl';
       ctx.font = `900 ${sizeTitleSize}px Cairo, sans-serif`;
@@ -499,20 +634,20 @@ export async function renderFrontFlyerToCanvas(
       // Left columns: rendered in RTL order (first sizeLabel is rightmost of price area)
       const sizeColFontSize = !isSquare
         ? isHuge
-          ? 14
+          ? 15
           : isNormal
-          ? 12.5
-          : 13.5
+          ? 13.5
+          : 14.5
         : isHuge
-        ? 16
+        ? 17
         : isNormal
-        ? 14.5
-        : 15.5;
+        ? 15.5
+        : 16.5;
       ctx.font = `900 ${sizeColFontSize}px Cairo, sans-serif`;
       ctx.fillStyle = theme.sizeRowCol;
       ctx.textAlign = 'center';
 
-      let colRightX = innerX + 4 + totalPriceAreaW;
+      let colRightX = innerX + 4 + headerPriceAreaW;
       sizeCols.forEach((lbl, lblIdx) => {
         const cw = getColWidth(lbl);
         if (isCrepesSplit && lblIdx > 0) {
@@ -529,10 +664,88 @@ export async function renderFrontFlyerToCanvas(
       curY += sizeRowH + 3;
     }
 
-    // Item Rows Area
+    // Item Rows Area — Uniform Bold Font Size (NO Auto-Shrinking) with Safe Wrapping
     const itemsAreaH = y + h - bodyPad - curY;
-    const count = Math.max(1, catItems.length);
-    const rowStep = itemsAreaH / count;
+
+    const baseItemFont = !isSquare
+      ? isHuge
+        ? 17.5
+        : isNormal
+        ? 15.5
+        : 16.5
+      : isHuge
+      ? isMajor
+        ? 19.2
+        : 18.2
+      : isNormal
+      ? isMajor
+        ? 17.2
+        : 16.2
+      : isMajor
+      ? 18.2
+      : 17.2;
+
+    const basePriceFont = !isSquare
+      ? isHuge
+        ? 20.5
+        : isNormal
+        ? 17.5
+        : 19
+      : isHuge
+      ? 22
+      : isNormal
+      ? 19
+      : 20.5;
+
+    const rightEdgeX = innerX + innerW - 5;
+    const priceAreaStartX = innerX + 4;
+    const priceAreaEndX = priceAreaStartX + totalPriceAreaW;
+    const maxNameWidth = Math.max(70, rightEdgeX - priceAreaEndX - 14);
+
+    const wrapRtlLines = (text: string, maxW: number, fontSize: number): string[] => {
+      ctx.save();
+      ctx.font = `900 ${fontSize}px Cairo, sans-serif`;
+      if (ctx.measureText(text).width <= maxW) {
+        ctx.restore();
+        return [text];
+      }
+      const words = text.split(/\s+/).filter(Boolean);
+      const lines: string[] = [];
+      let current = '';
+      for (const word of words) {
+        const candidate = current ? `${current} ${word}` : word;
+        if (ctx.measureText(candidate).width <= maxW) {
+          current = candidate;
+        } else {
+          if (current) lines.push(current);
+          current = word;
+        }
+      }
+      if (current) lines.push(current);
+      ctx.restore();
+      return lines.length > 0 ? lines : [text];
+    };
+
+    const preparedItems = catItems.map((item) => {
+      const isCombo = Boolean(item.tags?.includes('combo'));
+      const tagReserveW =
+        (isCombo ? 14 : 0) +
+        (item.tags?.includes('spicy') ? 14 : 0) +
+        (item.tags?.includes('popular') && !isCombo ? 12 : 0);
+      const stretchedName = stretchArabicWithKashida({
+        name: item.name,
+        categoryId: cat.id,
+        targetWidthPx: Math.max(60, maxNameWidth - tagReserveW),
+        fontSizePx: baseItemFont,
+        ctx
+      });
+      const lines = wrapRtlLines(stretchedName, maxNameWidth, baseItemFont);
+      const weight = lines.length > 1 ? 1 + (lines.length - 1) * 0.48 : 1;
+      return { item, lines, weight };
+    });
+
+    const totalWeight = Math.max(1, preparedItems.reduce((sum, p) => sum + p.weight, 0));
+    const unitStep = itemsAreaH / totalWeight;
 
     if (isCrepesSplit && sizeCols && sizeCols.length >= 2) {
       const firstColW = getColWidth(sizeCols[0]);
@@ -543,43 +756,16 @@ export async function renderFrontFlyerToCanvas(
       ctx.restore();
     }
 
-    const baseItemFont = !isSquare
-      ? isHuge
-        ? 14.5
-        : isNormal
-        ? 13
-        : 14
-      : isHuge
-      ? isMajor
-        ? 16.8
-        : 15.8
-      : isNormal
-      ? isMajor
-        ? 14.8
-        : 14
-      : isMajor
-      ? 15.8
-      : 14.8;
-
-    const basePriceFont = !isSquare
-      ? isHuge
-        ? 14.5
-        : isNormal
-        ? 13.5
-        : 14.2
-      : isHuge
-      ? 17.5
-      : isNormal
-      ? 15.5
-      : 16.8;
-
-    catItems.forEach((item, idx) => {
-      const rowTop = curY + idx * rowStep;
-      const rowMidY = rowTop + rowStep / 2;
+    let runningY = curY;
+    preparedItems.forEach(({ item, lines, weight }) => {
+      const rowH = unitStep * weight;
+      const rowTop = runningY;
+      const rowMidY = rowTop + rowH / 2;
+      runningY += rowH;
       const isCombo = Boolean(item.tags?.includes('combo'));
 
       if (isCombo) {
-        const boxH = Math.min(rowStep - 1, Math.max(18, rowStep * 0.88));
+        const boxH = Math.min(rowH - 1, Math.max(18, rowH * 0.9));
         drawRoundedRect(
           ctx,
           innerX + 1,
@@ -593,82 +779,56 @@ export async function renderFrontFlyerToCanvas(
         );
       }
 
-      // Compute font size (mirrors isLong / isExtraLong + fits available width cleanly)
-      const len = item.name.length;
-      let itemFontSize = baseItemFont;
-      if (len > 24) {
-        itemFontSize = Math.max(11.5, baseItemFont - 2.6);
-      } else if (len > 18) {
-        itemFontSize = Math.max(12.2, baseItemFont - 1.4);
-      }
-      itemFontSize = Math.min(itemFontSize, Math.max(11, rowStep * 0.68));
-
-      const rightEdgeX = innerX + innerW - 5;
-      const priceAreaStartX = innerX + 4;
-      const priceAreaEndX = priceAreaStartX + totalPriceAreaW;
-      const maxNameWidth = Math.max(70, rightEdgeX - priceAreaEndX - 14);
+      // Uniform bold font size — zero shrinking!
+      const itemFontSize = baseItemFont;
 
       ctx.save();
       ctx.direction = 'rtl';
       ctx.font = `900 ${itemFontSize}px Cairo, sans-serif`;
-      let measuredNameW = ctx.measureText(item.name).width;
-      while (measuredNameW > maxNameWidth && itemFontSize > 10) {
-        itemFontSize -= 0.5;
-        ctx.font = `900 ${itemFontSize}px Cairo, sans-serif`;
-        measuredNameW = ctx.measureText(item.name).width;
-      }
-
-      // Draw item name (RTL right-aligned)
       ctx.fillStyle = theme.itemName;
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
-      ctx.fillText(item.name, rightEdgeX, rowMidY + 0.5);
 
-      let leaderRightX = rightEdgeX - measuredNameW - 5;
+      const lineSpacing = Math.round(itemFontSize * 1.02);
+      const firstLineY = rowMidY - ((lines.length - 1) * lineSpacing) / 2;
+      lines.forEach((lineText, lineIdx) => {
+        ctx.fillText(lineText, rightEdgeX, firstLineY + lineIdx * lineSpacing + 0.5);
+      });
+
+      const lastLineText = lines[lines.length - 1];
+      const lastLineW = ctx.measureText(lastLineText).width;
+      const leaderY = firstLineY + (lines.length - 1) * lineSpacing;
+
+      let iconX = rightEdgeX - lastLineW - 5;
 
       if (isCombo) {
         ctx.font = '700 10px Cairo, sans-serif';
-        ctx.fillText('🔥', leaderRightX, rowMidY + 0.5);
-        leaderRightX -= ctx.measureText('🔥').width + 4;
+        ctx.fillText('🔥', iconX, leaderY + 0.5);
       }
 
-      // Optional tags near left edge of name zone
-      let leaderLeftX = priceAreaEndX + 5;
+      // Optional tags near left edge of name zone (no dotted leader — Kashida stretches the word)
+      let leftIconX = priceAreaEndX + 5;
       if (item.tags?.includes('spicy')) {
         ctx.font = '700 10px Cairo, sans-serif';
         ctx.textAlign = 'left';
-        ctx.fillText('🌶️', leaderLeftX, rowMidY + 0.5);
-        leaderLeftX += ctx.measureText('🌶️').width + 3;
+        ctx.fillText('🌶️', leftIconX, leaderY + 0.5);
+        leftIconX += ctx.measureText('🌶️').width + 3;
       }
       if (item.tags?.includes('popular') && !isCombo) {
         ctx.font = '900 10px Cairo, sans-serif';
         ctx.fillStyle = '#f59e0b';
         ctx.textAlign = 'left';
-        ctx.fillText('★', leaderLeftX, rowMidY + 0.5);
-        leaderLeftX += ctx.measureText('★').width + 3;
-      }
-
-      // Dotted leader line
-      if (leaderRightX - leaderLeftX >= 6) {
-        ctx.save();
-        ctx.beginPath();
-        ctx.setLineDash([2, 3]);
-        ctx.lineWidth = 1.6;
-        ctx.strokeStyle = theme.leaderColor;
-        ctx.moveTo(leaderLeftX, rowMidY + 2);
-        ctx.lineTo(leaderRightX, rowMidY + 2);
-        ctx.stroke();
-        ctx.restore();
+        ctx.fillText('★', leftIconX, leaderY + 0.5);
       }
 
       // Prices
-      const clampedPriceFont = Math.min(basePriceFont, Math.max(11.5, rowStep * 0.7));
-      ctx.font = `900 ${clampedPriceFont}px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`;
+      const clampedPriceFont = Math.min(basePriceFont, Math.max(14, rowH * 0.78));
+      ctx.font = `900 ${clampedPriceFont}px Cairo, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
 
-      if (sizeCols) {
-        let colRightX = priceAreaStartX + totalPriceAreaW;
+      if (sizeCols && !isSides) {
+        let colRightX = priceAreaStartX + headerPriceAreaW;
         for (const sLabel of sizeCols) {
           const cw = getColWidth(sLabel);
           const colCenterX = colRightX - cw / 2;
@@ -686,20 +846,18 @@ export async function renderFrontFlyerToCanvas(
         }
         ctx.globalAlpha = 1;
       } else {
-        let colRightX = priceAreaStartX + totalPriceAreaW;
+        const rowColW = isSides ? baseColW : singleCatColW;
+        const rowAreaW = isSides
+          ? Math.max(sizeCols?.length || 2, item.prices.length) * rowColW +
+            Math.max(0, Math.max(sizeCols?.length || 2, item.prices.length) - 1) * colGap
+          : totalPriceAreaW;
+        let colRightX = priceAreaStartX + rowAreaW;
         for (const p of item.prices) {
-          const colCenterX = colRightX - singleCatColW / 2;
+          const colCenterX = colRightX - rowColW / 2;
           ctx.fillStyle = theme.priceColor;
-          const prefix =
-            cat.id === 'sides' && item.prices.length > 1
-              ? p.label === 'صغير'
-                ? 'ص:'
-                : p.label === 'وسط'
-                ? 'و:'
-                : 'ك:'
-              : '';
-          ctx.fillText(`${prefix}${p.price}`, colCenterX, rowMidY + 0.5);
-          colRightX -= singleCatColW + colGap;
+          ctx.font = `900 ${clampedPriceFont}px Cairo, sans-serif`;
+          ctx.fillText(`${p.price}`, colCenterX, rowMidY + 0.5);
+          colRightX -= rowColW + colGap;
         }
       }
 
@@ -732,7 +890,8 @@ export async function renderFrontFlyerToCanvas(
       drawCategoryCard(activeCards[0].cat, activeCards[0].catItems, colX, gridTop, colWidth, gridHeight);
     } else if (activeCards.length === 2) {
       const availH = gridHeight - colGapY;
-      const overhead = (c: MenuCategory) => (c.sizeLabels && c.sizeLabels.length > 1 ? 66 : 42);
+      const overhead = (c: MenuCategory) =>
+        (c.id === 'sides' || (c.sizeLabels && c.sizeLabels.length > 1)) ? 66 : 42;
       const w0 = overhead(activeCards[0].cat) + activeCards[0].weight * 26;
       const w1 = overhead(activeCards[1].cat) + activeCards[1].weight * 26;
       const h0 = Math.round((availH * w0) / (w0 + w1));
@@ -750,52 +909,52 @@ export async function renderFrontFlyerToCanvas(
 
   const footerMidY = footerTop + 2 + (footerHeight - 2) / 2;
 
-  // Right side of footer: ★ بيتزا [Wordmark] • {tagline}
+  // Centered Footer: ★ بيتزا [Wordmark] • {tagline} ★
   ctx.save();
   ctx.direction = 'rtl';
-  let fx = masterWidth - pagePad;
-  ctx.textAlign = 'right';
   ctx.textBaseline = 'middle';
 
-  ctx.font = '900 14px Cairo, sans-serif';
+  ctx.font = '900 18px Cairo, sans-serif';
+  const starW = ctx.measureText('★').width;
+  ctx.font = '900 19px Cairo, sans-serif';
+  const pizzaW = ctx.measureText('بيتزا').width;
+  const wmH = 46;
+  const wmW =
+    wordmarkImg && wordmarkImg.naturalWidth > 0
+      ? (wordmarkImg.naturalWidth / Math.max(1, wordmarkImg.naturalHeight)) * wmH
+      : 0;
+  ctx.font = '900 16px Cairo, sans-serif';
+  const taglineText = `•  ${restaurant.tagline}`;
+  const taglineW = ctx.measureText(taglineText).width;
+
+  const totalFooterW =
+    starW + 9 + pizzaW + 8 + (wmW > 0 ? wmW + 9 : 0) + taglineW + 9 + starW;
+  let fx = masterWidth / 2 + totalFooterW / 2;
+  ctx.textAlign = 'right';
+
+  ctx.font = '900 18px Cairo, sans-serif';
   ctx.fillStyle = '#f59e0b';
   ctx.fillText('★', fx, footerMidY);
-  fx -= ctx.measureText('★').width + 8;
+  fx -= starW + 9;
 
-  ctx.font = '900 14px Cairo, sans-serif';
+  ctx.font = '900 19px Cairo, sans-serif';
   ctx.fillStyle = theme.footerText;
   ctx.fillText('بيتزا', fx, footerMidY);
-  fx -= ctx.measureText('بيتزا').width + 6;
+  fx -= pizzaW + 8;
 
-  if (wordmarkImg && wordmarkImg.naturalWidth > 0) {
-    const wmH = 36;
-    const wmW = (wordmarkImg.naturalWidth / Math.max(1, wordmarkImg.naturalHeight)) * wmH;
+  if (wordmarkImg && wordmarkImg.naturalWidth > 0 && wmW > 0) {
     ctx.drawImage(wordmarkImg, fx - wmW, footerMidY - wmH / 2, wmW, wmH);
-    fx -= wmW + 8;
+    fx -= wmW + 9;
   }
 
-  ctx.font = '900 12px Cairo, sans-serif';
+  ctx.font = '900 16px Cairo, sans-serif';
   ctx.fillStyle = theme.footerText;
-  ctx.fillText(`•  ${restaurant.tagline}`, fx, footerMidY);
-  ctx.restore();
+  ctx.fillText(taglineText, fx, footerMidY);
+  fx -= taglineW + 9;
 
-  // Left side of footer: Dark Navy Pill
-  const pillText =
-    '🔄 اقلب الصفحة لمشاهدة قسم الحواوشي الإيطالي والكالزوني الإيطالي وأرقام التليفونات والواتساب والموقع';
-  ctx.save();
-  ctx.direction = 'rtl';
-  ctx.font = '900 12px Cairo, sans-serif';
-  const pillTextW = ctx.measureText(pillText).width;
-  const pillW = pillTextW + 28;
-  const pillH = 26;
-  const pillX = pagePad;
-  const pillY = footerMidY - pillH / 2;
-
-  drawRoundedRect(ctx, pillX, pillY, pillW, pillH, pillH / 2, '#012b4a', 'rgba(251, 191, 36, 0.7)', 1);
-  ctx.fillStyle = '#fcd34d';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(pillText, pillX + pillW / 2, footerMidY + 0.5);
+  ctx.font = '900 18px Cairo, sans-serif';
+  ctx.fillStyle = '#f59e0b';
+  ctx.fillText('★', fx, footerMidY);
   ctx.restore();
 
   return canvas;

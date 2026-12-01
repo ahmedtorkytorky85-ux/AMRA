@@ -5,6 +5,7 @@ import html2canvas from 'html2canvas';
 import { jsPDF } from 'jspdf';
 import { SalsabeelWordmark } from './SalsabeelWordmark';
 import { renderFrontFlyerToCanvas } from '../utils/renderFrontFlyerCanvas';
+import { stretchArabicWithKashida } from '../utils/arabicKashida';
 import { 
   Phone, 
   MapPin, 
@@ -28,7 +29,7 @@ import {
   BookOpen
 } from 'lucide-react';
 
-export type PaperTheme = 'sky-blue' | 'ice-blue' | 'radial-burgundy' | 'clean-white' | 'calm-cream';
+export type PaperTheme = 'classic-beige' | 'sky-blue' | 'ice-blue' | 'radial-burgundy' | 'clean-white' | 'calm-cream';
 export type ZoomLevel = 'normal' | 'large' | 'huge';
 export type FlyerShape = 'square' | 'original';
 export type SideViewMode = 'both' | 'front' | 'back';
@@ -68,7 +69,7 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
   onEditItem,
   onUpdatePrice
 }) => {
-  const [flyerShape, setFlyerShape] = useState<FlyerShape>('square');
+  const [flyerShape, setFlyerShape] = useState<FlyerShape>('original');
   const [paperTheme, setPaperTheme] = useState<PaperTheme>('ice-blue');
   const [zoomLevel, setZoomLevel] = useState<ZoomLevel>('large');
   const [screenScale, setScreenScale] = useState<'fit' | '100'>('fit');
@@ -84,10 +85,17 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
   const backRef = useRef<HTMLDivElement>(null);
   const previewContainerRef = useRef<HTMLDivElement>(null);
   const [fitScaleRatio, setFitScaleRatio] = useState<number>(0.85);
+  const [, setFontsReady] = useState(false);
+
+  useEffect(() => {
+    if (typeof document !== 'undefined' && document.fonts) {
+      document.fonts.ready.then(() => setFontsReady(true)).catch(() => {});
+    }
+  }, []);
 
   const isSquare = flyerShape === 'square';
   const masterWidth = isSquare ? 1500 : 1620;
-  const masterHeight = isSquare ? 1360 : 1050;
+  const masterHeight = isSquare ? 1360 : 1145;
 
   // Calculate fit scale for the flyers on screens
   useEffect(() => {
@@ -109,7 +117,9 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
   }, [masterWidth, flyerShape, sideView]);
 
   const exportBgColor =
-    paperTheme === 'sky-blue'
+    paperTheme === 'classic-beige'
+      ? '#eae4d8'
+      : paperTheme === 'sky-blue'
       ? '#0ea5e9'
       : paperTheme === 'ice-blue'
       ? '#38bdf8'
@@ -416,7 +426,15 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
         isSquare,
         masterWidth,
         masterHeight: actualFrontH,
-        foodImages: FOOD_IMAGES
+        foodImages: {
+          pizza: FOOD_IMAGES.pizza,
+          feteer: FOOD_IMAGES.feteer,
+          sweetFeteer: FOOD_IMAGES.sweetFeteer,
+          crepeCloseUp: FOOD_IMAGES.crepeCloseUp,
+          pasta: FOOD_IMAGES.pasta,
+          syrian: FOOD_IMAGES.syrian,
+          pizzaPullBg: FOOD_IMAGES.pizzaPullBg
+        }
       });
     }
 
@@ -685,7 +703,7 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
     } else {
       const pageWidth = 297;
       const pageHeight = 210;
-      const margin = 3.5;
+      const margin = 2;
       const availWidth = pageWidth - margin * 2;
       const availHeight = pageHeight - margin * 2;
 
@@ -894,8 +912,8 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
               print-color-adjust: exact !important;
             }
             @page {
-              size: ${isSquare ? '210mm 210mm' : 'A4 landscape'};
-              margin: 4mm;
+              size: ${isSquare ? '210mm 210mm' : '297mm 210mm'};
+              margin: 3mm;
             }
             .print-page {
               page-break-after: always;
@@ -997,74 +1015,90 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
     ].includes(category.id);
 
     const itemFontClass = isBackCompact
-      ? 'text-[13px] sm:text-[14px] font-black leading-tight'
+      ? 'text-[14.5px] sm:text-[15.5px] font-black leading-[1.14]'
       : isBackSpacious
-      ? 'text-[17px] sm:text-[18px] font-black leading-tight'
+      ? 'text-[18.5px] sm:text-[19.5px] font-black leading-[1.14]'
       : !isSquare
       ? isHuge
-        ? 'text-[14.5px] sm:text-[15px] font-black leading-tight'
+        ? 'text-[16.5px] sm:text-[17.5px] font-black leading-[1.12]'
         : isNormal
-        ? 'text-[13px] sm:text-[13.5px] font-black leading-tight'
-        : 'text-[13.5px] sm:text-[14.5px] font-black leading-tight'
+        ? 'text-[14.5px] sm:text-[15.5px] font-black leading-[1.12]'
+        : 'text-[15.5px] sm:text-[16.5px] font-black leading-[1.12]'
       : isHuge
       ? isMajorCategory
-        ? 'text-[16.5px] sm:text-[17.5px] font-black leading-tight'
-        : 'text-[15.5px] sm:text-[16.5px] font-black leading-tight'
+        ? 'text-[18.5px] sm:text-[19.5px] font-black leading-[1.14]'
+        : 'text-[17.5px] sm:text-[18.5px] font-black leading-[1.14]'
       : isNormal
       ? isMajorCategory
-        ? 'text-[14.5px] sm:text-[15.5px] font-black leading-tight'
-        : 'text-[14px] sm:text-[14.5px] font-black leading-tight'
+        ? 'text-[16.5px] sm:text-[17.5px] font-black leading-[1.14]'
+        : 'text-[15.5px] sm:text-[16.5px] font-black leading-[1.14]'
       : isMajorCategory
-      ? 'text-[15.5px] sm:text-[16.5px] font-black leading-tight'
-      : 'text-[14.5px] sm:text-[15.5px] font-black leading-tight';
+      ? 'text-[17.5px] sm:text-[18.5px] font-black leading-[1.14]'
+      : 'text-[16.5px] sm:text-[17.5px] font-black leading-[1.14]';
 
     const isHawawshi = category.id === 'hawawshi';
+    const isCalzone = category.id === 'calzone';
+    const isSides = category.id === 'sides';
+
+    const adjustedItemFontClass = isCalzone
+      ? isSquare
+        ? 'text-[17.5px] sm:text-[18.5px] font-black leading-[1.12]'
+        : 'text-[15.5px] sm:text-[16.5px] font-black leading-[1.1]'
+      : itemFontClass;
 
     const priceFontClass = isBackCompact
-      ? 'w-[38px] text-[14px]'
+      ? 'w-[44px] text-[17px]'
       : isBackSpacious
-      ? 'w-[48px] text-[17.5px]'
+      ? 'w-[54px] text-[20.5px]'
       : isHawawshi
       ? !isSquare
-        ? 'w-[48px] text-[16.5px]'
-        : 'w-[52px] sm:w-[56px] text-[18.5px] sm:text-[20px]'
-      : !isSquare
-      ? isHuge
-        ? 'w-[40px] text-[15px]'
-        : isNormal
-        ? 'w-[36px] text-[13.5px]'
-        : 'w-[38px] text-[14.5px]'
-      : isHuge
-      ? 'w-[42px] sm:w-[44px] text-[17.5px] sm:text-[18.5px]'
-      : isNormal
-      ? 'w-[37px] sm:w-[39px] text-[15px] sm:text-[16px]'
-      : 'w-[40px] sm:w-[42px] text-[16.5px] sm:text-[17.5px]';
-
-    const sizeHeaderClass = isHawawshi
+        ? 'w-[54px] text-[20.5px]'
+        : 'w-[58px] sm:w-[62px] text-[21.5px] sm:text-[23px]'
+      : isCalzone
       ? !isSquare
-        ? 'w-[48px] text-[14.5px]'
-        : 'w-[52px] sm:w-[56px] text-[15.5px] sm:text-[16.5px]'
+        ? 'w-[54px] text-[19.5px]'
+        : 'w-[58px] sm:w-[62px] text-[21px] sm:text-[22.5px]'
       : !isSquare
       ? isHuge
-        ? 'w-[40px] text-[14px]'
+        ? 'w-[48px] text-[20.5px]'
         : isNormal
-        ? 'w-[36px] text-[12.5px]'
-        : 'w-[38px] text-[13.5px]'
+        ? 'w-[42px] text-[17.5px]'
+        : 'w-[45px] text-[19px]'
       : isHuge
-      ? 'w-[42px] sm:w-[44px] text-[15.5px] sm:text-[16.5px]'
+      ? 'w-[49px] sm:w-[52px] text-[21.5px] sm:text-[22.5px]'
       : isNormal
-      ? 'w-[37px] sm:w-[39px] text-[14px] sm:text-[15px]'
-      : 'w-[40px] sm:w-[42px] text-[15px] sm:text-[16px]';
+      ? 'w-[43px] sm:w-[46px] text-[18.5px] sm:text-[19.5px]'
+      : 'w-[46px] sm:w-[49px] text-[20px] sm:text-[21px]';
 
-    const hasMultipleSizes = category.sizeLabels && category.sizeLabels.length > 1;
+    const sizeHeaderClass = isHawawshi || isCalzone
+      ? !isSquare
+        ? 'w-[54px] text-[15.5px]'
+        : 'w-[58px] sm:w-[62px] text-[16.5px] sm:text-[17.5px]'
+      : !isSquare
+      ? isHuge
+        ? 'w-[48px] text-[15px]'
+        : isNormal
+        ? 'w-[42px] text-[13.5px]'
+        : 'w-[45px] text-[14.5px]'
+      : isHuge
+      ? 'w-[49px] sm:w-[52px] text-[16.5px] sm:text-[17.5px]'
+      : isNormal
+      ? 'w-[43px] sm:w-[46px] text-[15px] sm:text-[16px]'
+      : 'w-[46px] sm:w-[49px] text-[16px] sm:text-[17px]';
 
+    const effectiveSizeLabels = isSides ? ['وسط', 'كبير'] : category.sizeLabels;
+    const hasMultipleSizes = Boolean(effectiveSizeLabels && effectiveSizeLabels.length > 1);
+
+    const isClassicBeige = paperTheme === 'classic-beige';
     const isSkyBlue = paperTheme === 'sky-blue';
     const isIceBlue = paperTheme === 'ice-blue';
     const isCleanWhite = paperTheme === 'clean-white';
     const isCalmCream = paperTheme === 'calm-cream';
     const isRadialBurgundy = paperTheme === 'radial-burgundy';
 
-    const cardOuterClass = isSkyBlue
+    const cardOuterClass = isClassicBeige
+      ? 'bg-[#fdfbf7] border-2 border-[#a8947b] shadow-md'
+      : isSkyBlue
       ? 'bg-[#09223d] border-2 border-sky-400/80 shadow-xl shadow-sky-950/60'
       : isIceBlue
       ? 'bg-[#e0f2fe] border-2 border-sky-400 shadow-md'
@@ -1074,7 +1108,9 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
       ? 'bg-[#fffaf0] border-2 border-[#cbaf8b]'
       : 'bg-[#180202] border-2 border-amber-500/70 shadow-md';
 
-    const categoryHeaderClass = isSkyBlue
+    const categoryHeaderClass = isClassicBeige
+      ? 'bg-gradient-to-r from-[#881337] via-[#991B1B] to-[#881337] border-b-2 border-[#d4a359] shadow-sm'
+      : isSkyBlue
       ? 'bg-gradient-to-r from-[#03446a] via-[#0284c7] to-[#03446a] border-sky-400/50'
       : isIceBlue
       ? 'bg-gradient-to-r from-[#012f52] via-[#025b96] to-[#012f52] border-b-2 border-amber-400 shadow-md'
@@ -1084,7 +1120,9 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
       ? 'bg-gradient-to-r from-[#8b4513] to-[#a0522d]'
       : 'bg-gradient-to-r from-[#981414] via-[#c61b1b] to-[#981414] border-red-900/40';
 
-    const cardBodyClass = isSkyBlue
+    const cardBodyClass = isClassicBeige
+      ? 'bg-[#faf6ee]'
+      : isSkyBlue
       ? 'bg-gradient-to-b from-[#082038] via-[#0a2744] to-[#06192d]'
       : isIceBlue
       ? 'bg-[#f0f9ff]'
@@ -1094,7 +1132,9 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
       ? 'bg-[#fffaf0]'
       : 'bg-[#120101]';
 
-    const sizeHeaderRowClass = isSkyBlue
+    const sizeHeaderRowClass = isClassicBeige
+      ? 'border-[#991B1B]/40 bg-[#ebe4d6] text-[#1c1917] font-black shadow-2xs'
+      : isSkyBlue
       ? 'border-sky-600/80 bg-[#041424] text-white font-black'
       : isIceBlue
       ? 'border-sky-400 bg-sky-200 text-black font-black shadow-xs'
@@ -1104,15 +1144,19 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
       ? 'border-amber-300 bg-amber-100 text-black font-black'
       : 'border-red-900 bg-red-950/90 text-amber-200 font-black';
 
-    const sizeLabelTitleClass = isSkyBlue
-      ? 'text-sky-200 text-[14.5px] sm:text-[15.5px]'
+    const sizeLabelTitleClass = isClassicBeige
+      ? 'text-[#7f1d1d] font-black text-[15px] sm:text-[16px] tracking-wide'
+      : isSkyBlue
+      ? 'text-sky-200 text-[15px] sm:text-[16px]'
       : isIceBlue
-      ? 'text-black font-black text-[14.5px] sm:text-[15.5px] tracking-wide'
+      ? 'text-black font-black text-[15px] sm:text-[16px] tracking-wide'
       : isCleanWhite
-      ? 'text-black font-black text-[14.5px] sm:text-[15.5px]'
-      : 'text-amber-300 font-black text-[14.5px] sm:text-[15.5px]';
+      ? 'text-black font-black text-[15px] sm:text-[16px]'
+      : 'text-amber-300 font-black text-[15px] sm:text-[16px]';
 
-    const sizeColClass = isSkyBlue
+    const sizeColClass = isClassicBeige
+      ? 'text-[#1c1917] font-black'
+      : isSkyBlue
       ? 'text-white font-black'
       : isIceBlue
       ? 'text-black font-black'
@@ -1120,7 +1164,9 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
       ? 'text-black font-black'
       : 'text-amber-200 font-black';
 
-    const itemNameColor = isSkyBlue
+    const itemNameColor = isClassicBeige
+      ? 'text-[#1c1917]'
+      : isSkyBlue
       ? 'text-white'
       : isIceBlue
       ? 'text-black'
@@ -1130,7 +1176,9 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
       ? 'text-white'
       : 'text-[#2b1704]';
 
-    const leaderLineClass = isSkyBlue
+    const leaderLineClass = isClassicBeige
+      ? 'border-[#8c7a65]/65'
+      : isSkyBlue
       ? 'border-sky-400/35'
       : isIceBlue
       ? 'border-sky-400/70'
@@ -1138,7 +1186,9 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
       ? 'border-neutral-300'
       : 'border-red-800/40';
 
-    const priceColor = isSkyBlue
+    const priceColor = isClassicBeige
+      ? 'text-[#881337]'
+      : isSkyBlue
       ? 'text-[#facc18]'
       : isIceBlue
       ? 'text-black'
@@ -1195,24 +1245,26 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
         {/* Card Body */}
         <div className={`${isSquare ? 'p-1 sm:p-1.5' : 'p-1'} flex-1 flex flex-col justify-between ${cardBodyClass}`}>
           {/* Size Header Row */}
-          {hasMultipleSizes && category.sizeLabels && (
+          {hasMultipleSizes && effectiveSizeLabels && (
             <div className={`flex items-center justify-between py-1 px-1.5 border-b-2 mb-0.5 font-['Cairo'] font-black rounded ${sizeHeaderRowClass}`}>
               <span
                 className={`text-right font-['Cairo'] font-black [text-shadow:0_0_0.55px_currentColor] ${
-                  !isSquare ? '!text-[13.5px] sm:!text-[14px]' : ''
+                  !isSquare ? '!text-[14.5px] sm:!text-[15px]' : ''
                 } ${sizeLabelTitleClass}`}
               >
                 الصنف
               </span>
               <div className="flex items-center gap-1 text-center shrink-0">
-                {category.sizeLabels.map((lbl, idx) => {
+                {effectiveSizeLabels.map((lbl, idx) => {
                   const isWideLabel = lbl.trim().length > 5;
                   return (
                     <React.Fragment key={idx}>
                       {idx > 0 && category.id === 'crepes' && (
                         <span
-                          className={`w-[2px] h-4 rounded-full mx-0.5 shrink-0 ${
-                            isSkyBlue
+                          className={`w-[1.5px] h-4 rounded-full mx-0.5 shrink-0 ${
+                            isClassicBeige
+                              ? 'bg-[#991B1B]/65'
+                              : isSkyBlue
                               ? 'bg-sky-400/70'
                               : isIceBlue
                               ? 'bg-sky-600/80'
@@ -1226,8 +1278,8 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
                         className={`text-center font-['Cairo'] font-black whitespace-nowrap [text-shadow:0_0_0.6px_currentColor] ${sizeColClass} ${sizeHeaderClass} ${
                           isWideLabel
                             ? isSquare
-                              ? '!w-[72px] sm:!w-[78px]'
-                              : '!w-[64px] sm:!w-[68px]'
+                              ? '!w-[74px] sm:!w-[80px]'
+                              : '!w-[68px] sm:!w-[72px]'
                             : ''
                         }`}
                       >
@@ -1245,43 +1297,116 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
               <span className={`text-right font-['Cairo'] font-black [text-shadow:0_0_0.55px_currentColor] ${sizeLabelTitleClass}`}>
                 الصنف
               </span>
-              <span className={`text-center font-['Cairo'] font-black text-[13.5px] px-1 [text-shadow:0_0_0.55px_currentColor] ${sizeColClass}`}>
+              <span className={`text-center font-['Cairo'] font-black text-[14px] px-1 [text-shadow:0_0_0.55px_currentColor] ${sizeColClass}`}>
                 السعر
               </span>
             </div>
           )}
 
-          {/* Item Rows */}
+          {/* Item Rows — Stretched Arabic Kashida (تمديد الكلمات) + Uniform Bold Font */}
           <div className="flex-1 flex flex-col justify-evenly">
             {catItems.map((item) => {
-              const isCombo = item.tags?.includes('combo');
-              const nameLen = item.name.length;
-              const isExtraLong = nameLen > 24;
-              const isLong = nameLen > 18;
+              const isCombo = Boolean(item.tags?.includes('combo'));
 
               const currentItemFontClass = isHawawshi
                 ? isSquare
-                  ? 'text-[17px] sm:text-[18.5px] font-black leading-tight [text-shadow:0_0_0.55px_currentColor]'
-                  : 'text-[15px] sm:text-[16px] font-black leading-tight [text-shadow:0_0_0.5px_currentColor]'
-                : (isBackSpacious || isBackCompact)
-                ? itemFontClass
-                : !isSquare
-                ? isExtraLong
-                  ? 'text-[11.5px] font-black leading-tight'
-                  : isLong
-                  ? 'text-[12.5px] font-black leading-tight'
-                  : itemFontClass
-                : isExtraLong
-                ? isMajorCategory
-                  ? 'text-[13px] sm:text-[13.5px] font-black leading-tight'
-                  : 'text-[12.5px] sm:text-[13px] font-black leading-tight'
-                : isLong
-                ? isMajorCategory
-                  ? 'text-[14px] sm:text-[15px] font-black leading-tight'
-                  : 'text-[13.5px] sm:text-[14.5px] font-black leading-tight'
-                : itemFontClass;
+                  ? 'text-[19px] sm:text-[20.5px] font-black leading-[1.14] [text-shadow:0_0_0.55px_currentColor]'
+                  : 'text-[17.5px] sm:text-[18.5px] font-black leading-[1.14] [text-shadow:0_0_0.5px_currentColor]'
+                : adjustedItemFontClass;
 
-              const itemRowClass = isSkyBlue
+              const numericFontSize = isBackCompact
+                ? 15.5
+                : isBackSpacious
+                ? 19.5
+                : isHawawshi
+                ? isSquare
+                  ? 20.5
+                  : 18.5
+                : isCalzone
+                ? isSquare
+                  ? 18.5
+                  : 16.5
+                : !isSquare
+                ? isHuge
+                  ? 17.5
+                  : isNormal
+                  ? 15.5
+                  : 16.5
+                : isHuge
+                ? isMajorCategory
+                  ? 19.5
+                  : 18.5
+                : isNormal
+                ? isMajorCategory
+                  ? 17.5
+                  : 16.5
+                : isMajorCategory
+                ? 18.5
+                : 17.5;
+
+              const numericBasePriceW = isBackCompact
+                ? 44
+                : isBackSpacious
+                ? 54
+                : isHawawshi || isCalzone
+                ? isSquare
+                  ? 62
+                  : 54
+                : !isSquare
+                ? isHuge
+                  ? 48
+                  : isNormal
+                  ? 42
+                  : 45
+                : isHuge
+                ? 52
+                : isNormal
+                ? 46
+                : 49;
+
+              const isBackSideCard = category.id === 'hawawshi' || category.id === 'calzone';
+              const cardColW = isBackSideCard
+                ? ((masterWidth - 56) / 2 - 10) / 2
+                : (masterWidth - 62) / 4;
+
+              const priceZoneW =
+                isSides
+                  ? Math.max(effectiveSizeLabels?.length || 2, item.prices.length) * numericBasePriceW +
+                    Math.max(0, Math.max(effectiveSizeLabels?.length || 2, item.prices.length) - 1) * 4
+                  : hasMultipleSizes && effectiveSizeLabels
+                  ? effectiveSizeLabels.reduce(
+                      (sum, lbl) =>
+                        sum + (lbl.trim().length > 5 ? (isSquare ? 80 : 72) : numericBasePriceW),
+                      0
+                    ) +
+                    Math.max(0, effectiveSizeLabels.length - 1) * 4 +
+                    (category.id === 'crepes' ? 10 : 0)
+                  : item.prices.length * numericBasePriceW +
+                    Math.max(0, item.prices.length - 1) * 4;
+
+              const badgeReserveW =
+                (isEditMode ? 18 : 0) +
+                (isCombo ? 14 : 0) +
+                (item.tags?.includes('spicy') ? 14 : 0) +
+                (item.tags?.includes('popular') && !isCombo ? 12 : 0);
+
+              const targetNameW = Math.max(
+                60,
+                cardColW - (isSquare ? 40 : 34) - priceZoneW - badgeReserveW - 8
+              );
+
+              const stretchedName = stretchArabicWithKashida({
+                name: item.name,
+                categoryId: category.id,
+                targetWidthPx: targetNameW,
+                fontSizePx: numericFontSize
+              });
+
+              const itemRowClass = isClassicBeige
+                ? isCombo
+                  ? 'bg-[#f5ebd6] border border-[#c7a97b]'
+                  : 'hover:bg-[#f0e9da]'
+                : isSkyBlue
                 ? isCombo
                   ? 'bg-[#0e3459] border border-amber-400/80 shadow-2xs'
                   : 'hover:bg-sky-900/40'
@@ -1304,52 +1429,56 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
                     isSquare ? 'py-[1.5px] px-1' : 'py-[1px] px-1'
                   } rounded transition-colors flyer-item-row group ${itemRowClass}`}
                 >
-                  <div className="flex-1 min-w-0 flex items-center gap-1 overflow-visible">
-                    {isEditMode && (
-                      <button
-                        onClick={() => onEditItem(item)}
-                        className="text-amber-500 hover:text-amber-600 p-0.5 cursor-pointer shrink-0"
-                        title="تعديل الصنف"
+                  <div className="flex-1 min-w-0 flex items-center justify-between gap-1 overflow-visible">
+                    <div className="flex items-center gap-1 min-w-0">
+                      {isEditMode && (
+                        <button
+                          onClick={() => onEditItem(item)}
+                          className="text-amber-500 hover:text-amber-600 p-0.5 cursor-pointer shrink-0 self-center"
+                          title="تعديل الصنف"
+                        >
+                          <Edit3 size={11} />
+                        </button>
+                      )}
+
+                      <span
+                        className={`font-black font-['Cairo'] whitespace-normal break-words ${itemNameColor} ${currentItemFontClass}`}
+                        title={item.name}
                       >
-                        <Edit3 size={11} />
-                      </button>
-                    )}
-
-                    <span
-                      className={`font-black font-['Cairo'] ${itemNameColor} ${currentItemFontClass}`}
-                      title={item.name}
-                    >
-                      {item.name}
-                    </span>
-
-                    {isCombo && (
-                      <span className="text-[10px] shrink-0 leading-none" title="ميكس نص ونص">
-                        🔥
+                        {stretchedName}
                       </span>
-                    )}
 
-                    <span className={`flex-1 min-w-[4px] border-b-2 border-dotted mx-0.5 ${leaderLineClass}`}></span>
+                      {isCombo && (
+                        <span className="text-[10px] shrink-0 leading-none" title="ميكس نص ونص">
+                          🔥
+                        </span>
+                      )}
+                    </div>
 
-                    {item.tags?.includes('popular') && !isCombo && (
-                      <span className="text-[10px] text-amber-500 font-black shrink-0">★</span>
-                    )}
-                    {item.tags?.includes('spicy') && <span className="text-[10px] shrink-0">🌶️</span>}
+                    <div className="flex items-center gap-0.5 shrink-0">
+                      {item.tags?.includes('popular') && !isCombo && (
+                        <span className="text-[10px] text-amber-500 font-black shrink-0">★</span>
+                      )}
+                      {item.tags?.includes('spicy') && <span className="text-[10px] shrink-0">🌶️</span>}
+                    </div>
                   </div>
 
-                  <div className="flex items-center gap-1 shrink-0 font-mono">
-                    {category.sizeLabels && category.sizeLabels.length > 1 ? (
-                      category.sizeLabels.map((sizeLabel, sIdx) => {
+                  <div className="flex items-center gap-1 shrink-0 font-['Cairo'] tabular-nums">
+                    {!isSides && effectiveSizeLabels && effectiveSizeLabels.length > 1 ? (
+                      effectiveSizeLabels.map((sizeLabel, sIdx) => {
                         const isWideLabel = sizeLabel.trim().length > 5;
                         const wideColOverride = isWideLabel
                           ? isSquare
-                            ? '!w-[72px] sm:!w-[78px]'
-                            : '!w-[64px] sm:!w-[68px]'
+                            ? '!w-[74px] sm:!w-[80px]'
+                            : '!w-[68px] sm:!w-[72px]'
                           : '';
                         const colDivider =
                           sIdx > 0 && category.id === 'crepes' ? (
                             <span
                               className={`w-[1.5px] h-4 rounded-full mx-0.5 shrink-0 ${
-                                isSkyBlue
+                                isClassicBeige
+                                  ? 'bg-[#991B1B]/60'
+                                  : isSkyBlue
                                   ? 'bg-sky-400/60'
                                   : isIceBlue
                                   ? 'bg-sky-500/80'
@@ -1367,7 +1496,7 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
                             <React.Fragment key={sIdx}>
                               {colDivider}
                               <div
-                                className={`text-center font-black font-mono select-none ${priceFontClass} ${wideColOverride} ${priceColor} opacity-30`}
+                                className={`flex items-center justify-center text-center leading-none font-black font-['Cairo'] tabular-nums select-none ${priceFontClass} ${wideColOverride} ${priceColor} opacity-30`}
                                 title={`غير متاح لحجم ${sizeLabel}`}
                               >
                                 -
@@ -1380,8 +1509,8 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
                           <React.Fragment key={sIdx}>
                             {colDivider}
                             <div
-                              className={`text-center font-black font-mono transition-transform ${priceFontClass} ${wideColOverride} ${priceColor} font-black tracking-tighter ${
-                                isHawawshi ? '[text-shadow:0_0_0.6px_currentColor]' : '[text-shadow:0_0_0.4px_currentColor]'
+                              className={`flex items-center justify-center text-center leading-none font-black font-['Cairo'] tabular-nums transition-transform ${priceFontClass} ${wideColOverride} ${priceColor} tracking-normal ${
+                                isHawawshi ? '[text-shadow:0_0_0.65px_currentColor]' : '[text-shadow:0_0_0.45px_currentColor]'
                               } ${
                                 isEditMode
                                   ? isSkyBlue
@@ -1403,7 +1532,7 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
                                 }
                               }}
                             >
-                              <span className="font-black">{priceObj.price}</span>
+                              <span className="font-black leading-none">{priceObj.price}</span>
                             </div>
                           </React.Fragment>
                         );
@@ -1412,9 +1541,11 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
                       item.prices.map((p, idx) => (
                         <div
                           key={idx}
-                          className={`text-center font-black font-mono transition-transform ${priceFontClass} ${priceColor} font-black tracking-tighter ${
+                          className={`flex items-center justify-center text-center leading-none font-black font-['Cairo'] tabular-nums transition-transform ${priceFontClass} ${priceColor} tracking-normal [text-shadow:0_0_0.45px_currentColor] ${
                             isBackSpacious || isBackCompact
-                              ? isSkyBlue
+                              ? isClassicBeige
+                                ? 'bg-[#fdfbf7] border border-[#b5a38d] text-[#881337] rounded-md py-0.5 shadow-2xs'
+                                : isSkyBlue
                                 ? 'bg-sky-900/60 border border-sky-400/50 rounded-md py-0.5'
                                 : isIceBlue
                                 ? 'bg-white border border-sky-300 rounded-md py-0.5 shadow-2xs'
@@ -1438,16 +1569,7 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
                             }
                           }}
                         >
-                          {item.categoryId === 'sides' && item.prices.length > 1 && (
-                            <span
-                              className={`text-[10px] font-bold ml-0.5 ${
-                                isSkyBlue ? 'text-[#facc18]' : isIceBlue ? 'text-black font-black' : 'text-neutral-500'
-                              }`}
-                            >
-                              {p.label === 'صغير' ? 'ص:' : p.label === 'وسط' ? 'و:' : 'ك:'}
-                            </span>
-                          )}
-                          <span className="font-extrabold">{p.price}</span>
+                          <span className="font-black leading-none">{p.price}</span>
                         </div>
                       ))
                     )}
@@ -1462,7 +1584,9 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
   };
 
   const pageBackgroundStyle =
-    paperTheme === 'sky-blue'
+    paperTheme === 'classic-beige'
+      ? 'linear-gradient(180deg, #eae4d8 0%, #f4efe4 48%, #e6dfd1 100%)'
+      : paperTheme === 'sky-blue'
       ? 'radial-gradient(circle at 50% 10%, #38bdf8 0%, #0ea5e9 30%, #0284c7 65%, #03537e 100%)'
       : paperTheme === 'ice-blue'
       ? 'radial-gradient(circle at 50% 8%, #e0f2fe 0%, #bae6fd 30%, #7dd3fc 65%, #38bdf8 100%)'
@@ -1471,7 +1595,9 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
       : '#fbf7f0';
 
   const pageBorderClass =
-    paperTheme === 'sky-blue'
+    paperTheme === 'classic-beige'
+      ? 'border-[#8e785f] text-[#1c1917] shadow-xl'
+      : paperTheme === 'sky-blue'
       ? 'border-sky-300/90 text-white shadow-sky-950/40'
       : paperTheme === 'ice-blue'
       ? 'border-sky-400 text-slate-900 shadow-xl'
@@ -1553,7 +1679,7 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
                 }`}
               >
                 <Square size={12} />
-                <span>مربع 1:1</span>
+                <span>مربع 21×21</span>
               </button>
               <button
                 onClick={() => setFlyerShape('original')}
@@ -1564,16 +1690,26 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
                 }`}
               >
                 <RectangleHorizontal size={13} />
-                <span>عريض A4</span>
+                <span>29.7 × 21 سم (A4)</span>
               </button>
             </div>
 
             {/* Theme Selector */}
-            <div className="flex items-center bg-slate-950 p-1 rounded-xl border border-slate-800 gap-1">
+            <div className="flex items-center flex-wrap bg-slate-950 p-1 rounded-xl border border-slate-800 gap-1">
               <span className="text-[11px] text-slate-400 px-2 font-bold flex items-center gap-1">
                 <Palette size={12} className="text-amber-400" />
                 <span>الخلفية:</span>
               </span>
+              <button
+                onClick={() => setPaperTheme('classic-beige')}
+                className={`px-2.5 py-1.5 rounded-lg font-bold transition-all cursor-pointer text-xs ${
+                  paperTheme === 'classic-beige'
+                    ? 'bg-gradient-to-r from-[#881337] to-[#991B1B] text-white border border-amber-300/70 font-black shadow-sm'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                🏛️ كلاسيك أحمر وبيج
+              </button>
               <button
                 onClick={() => setPaperTheme('ice-blue')}
                 className={`px-2.5 py-1.5 rounded-lg font-bold transition-all cursor-pointer text-xs ${
@@ -1824,14 +1960,31 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
                   overflow: 'hidden'
                 }}
               >
-                {/* Ambient Background Pattern */}
+                {/* Ambient Background Pattern & Subtle Top Food Imagery */}
                 <div
                   className="absolute inset-0 pointer-events-none select-none z-0 opacity-25"
                   style={{
-                    backgroundImage: 'radial-gradient(rgba(2, 132, 199, 0.45) 1.2px, transparent 1.2px)',
+                    backgroundImage:
+                      paperTheme === 'classic-beige'
+                        ? 'radial-gradient(rgba(142, 120, 95, 0.4) 1.2px, transparent 1.2px)'
+                        : 'radial-gradient(rgba(2, 132, 199, 0.45) 1.2px, transparent 1.2px)',
                     backgroundSize: '24px 24px'
                   }}
                 />
+                {paperTheme === 'classic-beige' && (
+                  <div className="absolute inset-x-0 top-0 h-56 pointer-events-none select-none z-0 overflow-hidden">
+                    <img
+                      src={FOOD_IMAGES.pizzaPullBg}
+                      alt=""
+                      className="absolute -right-6 -top-6 w-80 h-full object-cover opacity-[0.12] mix-blend-multiply"
+                    />
+                    <img
+                      src={FOOD_IMAGES.pasta}
+                      alt=""
+                      className="absolute -left-6 -top-6 w-72 h-full object-cover opacity-[0.1] mix-blend-multiply"
+                    />
+                  </div>
+                )}
 
                 {/* Front 4 Columns — Full Height Balanced Alignment */}
                 <div className="relative z-10 grid grid-cols-4 gap-2.5 items-stretch flex-1">
@@ -1862,25 +2015,25 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
 
                 {/* Front Clean Minimal Footer */}
                 <div
-                  className={`relative z-10 mt-2 pt-2 border-t-2 flex items-center justify-between text-xs font-black ${
-                    paperTheme === 'ice-blue'
+                  className={`relative z-10 mt-2 pt-2 border-t-2 flex items-center justify-center text-xs font-black ${
+                    paperTheme === 'classic-beige'
+                      ? 'border-[#991B1B]/60 text-[#1c1917]'
+                      : paperTheme === 'ice-blue'
                       ? 'border-sky-400 text-slate-950'
                       : paperTheme === 'sky-blue'
                       ? 'border-sky-300/70 text-sky-100'
                       : 'border-red-700/50 text-slate-900'
                   }`}
                 >
-                  <div className="flex items-center gap-2">
-                    <span className="text-amber-500 text-sm">★</span>
-                    <div className="inline-flex items-center gap-1.5">
-                      <span className="font-black text-sm">بيتزا</span>
-                      <SalsabeelWordmark variant="red-white" idPrefix="front-ftr" className="h-9 w-auto -my-1" />
+                  <div className="flex items-center gap-2.5">
+                    <span className="text-amber-500 text-lg leading-none">★</span>
+                    <div className="inline-flex items-center gap-2">
+                      <span className="font-black text-[19px] leading-none">بيتزا</span>
+                      <SalsabeelWordmark variant="red-white" idPrefix="front-ftr" className="h-12 w-auto -my-2" />
                     </div>
-                    <span>•</span>
-                    <span>{restaurant.tagline}</span>
-                  </div>
-                  <div className="bg-[#012b4a] text-amber-300 px-3.5 py-1 rounded-full text-xs font-black border border-amber-400/70 shadow-xs">
-                    🔄 اقلب الصفحة لمشاهدة قسم الحواوشي الإيطالي والكالزوني الإيطالي وأرقام التليفونات والواتساب والموقع
+                    <span className="text-base font-black">•</span>
+                    <span className="text-[16px] font-black leading-none">{restaurant.tagline}</span>
+                    <span className="text-amber-500 text-lg leading-none">★</span>
                   </div>
                 </div>
               </div>
@@ -1964,25 +2117,42 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
                   overflow: 'hidden'
                 }}
               >
-                {/* Ambient Background Pattern */}
+                {/* Ambient Background Pattern & Subtle Top Food Imagery */}
                 <div
                   className="absolute inset-0 pointer-events-none select-none z-0 opacity-25"
                   style={{
-                    backgroundImage: 'radial-gradient(rgba(2, 132, 199, 0.45) 1.2px, transparent 1.2px)',
+                    backgroundImage:
+                      paperTheme === 'classic-beige'
+                        ? 'radial-gradient(rgba(142, 120, 95, 0.4) 1.2px, transparent 1.2px)'
+                        : 'radial-gradient(rgba(2, 132, 199, 0.45) 1.2px, transparent 1.2px)',
                     backgroundSize: '24px 24px'
                   }}
                 />
+                {paperTheme === 'classic-beige' && (
+                  <div className="absolute inset-x-0 top-0 h-56 pointer-events-none select-none z-0 overflow-hidden">
+                    <img
+                      src={FOOD_IMAGES.pizzaPullBg}
+                      alt=""
+                      className="absolute -right-6 -top-6 w-80 h-full object-cover opacity-[0.12] mix-blend-multiply"
+                    />
+                    <img
+                      src={FOOD_IMAGES.pasta}
+                      alt=""
+                      className="absolute -left-6 -top-6 w-72 h-full object-cover opacity-[0.1] mix-blend-multiply"
+                    />
+                  </div>
+                )}
 
                 {/* BACK SIDE SPLIT INTO 2 BALANCED HALVES MATCHING REFERENCE COMPOSITIONS */}
-                <div className="relative z-10 grid grid-cols-2 gap-4 items-stretch flex-1">
+                <div className="relative z-10 grid grid-cols-2 gap-4 items-stretch flex-1 min-h-0">
                   
                   {/* =============================================================== */}
                   {/* HALF 1 (RIGHT HALF IN RTL): Menu Side — Hawawshi + Calzone Side-by-Side + 2-Col Juices */}
                   {/* =============================================================== */}
-                  <div className="flex flex-col justify-between gap-3">
+                  <div className="flex flex-col justify-between gap-2 min-h-0">
                     
                     {/* Top Block: حواوشي & كالزوني الاتنين جنب بعض بنفس مقاس الخط والحجم في الوش */}
-                    <div className="grid grid-cols-2 gap-2.5 items-stretch">
+                    <div className="grid grid-cols-2 gap-2.5 items-stretch shrink-0">
                       <div className="flex flex-col [&>div]:mb-0 [&>div]:h-full">
                         {renderSection(hawawshiCategory)}
                       </div>
@@ -1999,7 +2169,7 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
                       const leftJuiceCol = allJuiceItems.slice(splitIdx);
 
                       const renderJuiceColumn = (colItems: MenuItem[]) => (
-                        <div className="flex flex-col justify-between space-y-1">
+                        <div className="flex flex-col justify-between space-y-[2.5px]">
                           {colItems.map((jItem) => {
                             const priceObj = jItem.prices[0] || { label: 'السعر', price: 0 };
                             const secondPriceObj = jItem.prices[1];
@@ -2009,6 +2179,17 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
                               secondPriceObj.price > 0 &&
                               secondPriceObj.price !== priceObj.price;
                             const hasPrice = priceObj.price > 0;
+                            const juiceColW = ((masterWidth - 56) / 2 - 50) / 2;
+                            const juiceTargetNameW = Math.max(
+                              80,
+                              juiceColW - 68 - (isEditMode ? 18 : 0)
+                            );
+                            const stretchedJuiceName = stretchArabicWithKashida({
+                              name: jItem.name,
+                              categoryId: 'juices',
+                              targetWidthPx: juiceTargetNameW,
+                              fontSizePx: 16
+                            });
                             return (
                               <div
                                 key={jItem.id}
@@ -2025,18 +2206,15 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
                                     </button>
                                   )}
                                   <span
-                                    className={`font-black font-['Cairo'] text-[13px] sm:text-[14px] leading-tight whitespace-nowrap tracking-tight ${
-                                      paperTheme === 'clean-white' ? 'text-slate-950' : 'text-white'
+                                    className={`font-black font-['Cairo'] text-[15px] sm:text-[16px] leading-tight whitespace-nowrap tracking-tight ${
+                                      paperTheme === 'clean-white' || paperTheme === 'classic-beige'
+                                        ? 'text-[#1c1917]'
+                                        : 'text-white'
                                     }`}
                                     title={jItem.name}
                                   >
-                                    {jItem.name}
+                                    {stretchedJuiceName}
                                   </span>
-                                  <span
-                                    className={`flex-1 min-w-[4px] border-b border-dotted mx-0.5 ${
-                                      paperTheme === 'clean-white' ? 'border-slate-300' : 'border-sky-300/35'
-                                    }`}
-                                  />
                                 </div>
                                 <div
                                   dir="ltr"
@@ -2057,10 +2235,12 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
                                     }
                                   }}
                                   title={isEditMode ? 'اضغط لتحديد أو تعديل السعر' : `${jItem.name}`}
-                                  className={`w-[50px] h-[24px] rounded-md flex items-center justify-center font-mono font-black ${
-                                    hasRange ? 'text-[12.5px] tracking-tighter' : 'text-[14px]'
+                                  className={`w-[60px] h-[25px] rounded-md flex items-center justify-center font-['Cairo'] tabular-nums font-black leading-none ${
+                                    hasRange ? 'text-[14.5px] tracking-tight' : 'text-[18px] sm:text-[18.5px]'
                                   } shrink-0 transition-all ${
-                                    paperTheme === 'clean-white'
+                                    paperTheme === 'classic-beige'
+                                      ? 'bg-[#fdfbf7] border border-[#b5a38d] text-[#881337] shadow-2xs'
+                                      : paperTheme === 'clean-white'
                                       ? 'bg-red-50 border border-red-200 text-[#981414]'
                                       : 'bg-white text-slate-950 border border-sky-200 shadow-2xs'
                                   } ${
@@ -2070,7 +2250,7 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
                                   }`}
                                 >
                                   {hasPrice ? (
-                                    <span>
+                                    <span className="leading-none">
                                       {hasRange ? `${priceObj.price}-${secondPriceObj.price}` : priceObj.price}
                                     </span>
                                   ) : isEditMode ? (
@@ -2084,35 +2264,43 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
                       );
 
                       return (
-                        <div className="relative pt-4 flex-1 flex flex-col">
+                        <div className="relative pt-3.5 flex-1 min-h-0 flex flex-col">
                           {/* Overlapping Top Ribbon Header ("★ عصائر و آيس كريم ★") */}
                           <div className="absolute top-0 left-1/2 -translate-x-1/2 z-20">
                             <div
-                              className={`px-6 py-1 rounded-full border-2 shadow-lg flex items-center gap-2 whitespace-nowrap ${
-                                paperTheme === 'clean-white'
+                              className={`px-6 py-0.5 rounded-full border-2 shadow-lg flex items-center gap-2 whitespace-nowrap ${
+                                paperTheme === 'classic-beige'
+                                  ? 'bg-gradient-to-r from-[#881337] via-[#991B1B] to-[#881337] border-[#d4a359] text-white'
+                                  : paperTheme === 'clean-white'
                                   ? 'bg-gradient-to-r from-[#981414] via-[#c61b1b] to-[#981414] border-amber-300 text-white'
                                   : 'bg-gradient-to-r from-[#b91c1c] via-[#dc2626] to-[#b91c1c] border-amber-300 text-white'
                               }`}
                             >
                               <span className="text-amber-300 text-sm font-black">★</span>
-                              <span className="font-black font-['Cairo'] text-[19px] sm:text-[21px] tracking-wide drop-shadow">
+                              <span className="font-black font-['Cairo'] text-[18.5px] sm:text-[20px] tracking-wide drop-shadow">
                                 {juicesCategory.name}
                               </span>
                               <span className="text-amber-300 text-sm font-black">★</span>
                             </div>
                           </div>
 
-                          {/* 2-Column Drinks & Juices Card + Seamless Bottom Showcase Image */}
+                          {/* 2-Column Drinks & Juices Card + Full Unclipped Bottom Showcase Image */}
                           <div
-                            className={`flex-1 rounded-2xl border-2 shadow-xl flex flex-col justify-between overflow-hidden ${
-                              paperTheme === 'clean-white'
+                            className={`flex-1 min-h-0 rounded-2xl border-2 shadow-xl flex flex-col justify-between overflow-hidden ${
+                              paperTheme === 'classic-beige'
+                                ? 'bg-[#faf6ee] border-[#a8947b]'
+                                : paperTheme === 'clean-white'
                                 ? 'bg-white border-red-700/80'
                                 : 'bg-gradient-to-b from-[#08223d] via-[#06213a] to-[#06213a] border-sky-300/70'
                             }`}
                           >
-                            <div className="grid grid-cols-2 gap-3 items-start px-3 pt-6 pb-1.5">
+                            <div className="grid grid-cols-2 gap-3 items-start px-3 pt-5 pb-1 shrink-0">
                               {/* Right Juice Column */}
-                              <div className="border-l border-dashed border-sky-400/25 pl-2.5">
+                              <div
+                                className={`border-l border-dashed pl-2.5 ${
+                                  paperTheme === 'classic-beige' ? 'border-[#a8947b]/45' : 'border-sky-400/25'
+                                }`}
+                              >
                                 {renderJuiceColumn(rightJuiceCol)}
                               </div>
                               {/* Left Juice Column */}
@@ -2121,10 +2309,10 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
                               </div>
                             </div>
 
-                            {/* Integrated Juices, Milkshakes, Ice Cream & Espresso Artwork Seamlessly Blended */}
+                            {/* Integrated Juices, Milkshakes, Ice Cream & Espresso Artwork — Extended Edge-to-Edge */}
                             <div
-                              className={`relative w-full overflow-hidden flex items-end justify-center bg-[#06213a] ${
-                                isSquare ? '' : 'h-[240px]'
+                              className={`relative w-full overflow-hidden flex items-center justify-center bg-[#06213a] ${
+                                isSquare ? 'shrink-0' : 'flex-1 min-h-0'
                               }`}
                             >
                               <img
@@ -2133,24 +2321,16 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
                                 className={
                                   isSquare
                                     ? 'w-full h-auto block'
-                                    : 'h-full w-auto max-w-full object-contain block'
-                                }
-                                style={
-                                  isSquare
-                                    ? undefined
-                                    : {
-                                        maskImage:
-                                          'linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%)',
-                                        WebkitMaskImage:
-                                          'linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%)'
-                                      }
+                                    : 'w-full h-full object-fill block'
                                 }
                               />
                               <div
-                                className="pointer-events-none absolute inset-x-0 top-0 h-5"
+                                className="pointer-events-none absolute inset-x-0 top-0 h-2.5"
                                 style={{
                                   background:
-                                    paperTheme === 'clean-white'
+                                    paperTheme === 'classic-beige'
+                                      ? 'linear-gradient(to bottom, rgba(250,246,238,0.95) 0%, rgba(6,33,58,0) 100%)'
+                                      : paperTheme === 'clean-white'
                                       ? 'linear-gradient(to bottom, rgba(255,255,255,0.95) 0%, rgba(6,33,58,0) 100%)'
                                       : 'linear-gradient(to bottom, #06213a 0%, rgba(6,33,58,0) 100%)'
                                 }}
@@ -2170,7 +2350,9 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
                     {/* 1. Seamless Brand & Dishes Showcase Panel (Large Balanced Circular Logo + Prominent Wordmark + 4 Dishes) */}
                     <div
                       className={`rounded-3xl border-2 shadow-2xl overflow-hidden flex-1 flex flex-col items-center justify-evenly relative pt-3 pb-2 px-2 ${
-                        paperTheme === 'clean-white'
+                        paperTheme === 'classic-beige'
+                          ? 'border-[#a8947b] bg-gradient-to-b from-[#ebe4d6] via-[#f4efe4] to-[#e4dac8]'
+                          : paperTheme === 'clean-white'
                           ? 'border-red-700/80 bg-gradient-to-b from-[#a5dffc] via-[#c7ecfe] to-[#87d3fa]'
                           : 'border-white/95 bg-gradient-to-b from-[#a5dffc] via-[#c7ecfe] to-[#87d3fa]'
                       }`}
@@ -2189,7 +2371,7 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
                         <div className="p-2 rounded-full bg-gradient-to-b from-[#ffe600] via-[#fbbf24] to-[#b45309] ring-4 ring-white shadow-[0_16px_38px_rgba(1,34,61,0.42)]">
                           <div
                             className={`rounded-full overflow-hidden bg-[#4a2612] border-2 border-[#01223d]/40 ${
-                              isSquare ? 'w-[350px] h-[350px]' : 'w-[252px] h-[252px]'
+                              isSquare ? 'w-[350px] h-[350px]' : 'w-[285px] h-[285px]'
                             }`}
                           >
                             <img
@@ -2207,10 +2389,10 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
                         <div className="relative z-20 -mb-6 sm:-mb-7 pointer-events-none select-none">
                           <span
                             className={`inline-block font-['Cairo'] font-black leading-none tracking-wide ${
-                              isSquare ? 'text-[42px]' : 'text-[35px]'
+                              isSquare ? 'text-[42px]' : 'text-[38px]'
                             }`}
                             style={{
-                              color: '#012b4a',
+                              color: paperTheme === 'classic-beige' ? '#881337' : '#012b4a',
                               textShadow:
                                 '2.5px 0 0 #ffffff, -2.5px 0 0 #ffffff, 0 2.5px 0 #ffffff, 0 -2.5px 0 #ffffff, 2px 2px 0 #ffffff, -2px -2px 0 #ffffff, 2px -2px 0 #ffffff, -2px 2px 0 #ffffff, 0 5px 12px rgba(1, 34, 61, 0.35)'
                             }}
@@ -2273,7 +2455,9 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
                     {/* 2. Organized Contact & Delivery Numbers Card (WhatsApp + Vodafone Cash + Delivery Phone) */}
                     <div
                       className={`rounded-3xl border-2 px-4 py-3 shadow-xl flex flex-col gap-2.5 ${
-                        paperTheme === 'clean-white'
+                        paperTheme === 'classic-beige'
+                          ? 'bg-[#fdfbf7] border-[#a8947b]'
+                          : paperTheme === 'clean-white'
                           ? 'bg-white border-red-700/80'
                           : 'bg-[#08223d]/95 border-sky-300/75'
                       }`}
@@ -2285,8 +2469,12 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
                             <MessageCircle size={22} />
                           </div>
                           <span
-                            className={`font-mono font-black text-3xl sm:text-[36px] tracking-wider leading-none tabular-nums ${
-                              paperTheme === 'clean-white' ? 'text-[#b91c1c]' : 'text-[#ffe600]'
+                            className={`font-['Cairo'] font-black text-3xl sm:text-[36px] tracking-wider leading-none tabular-nums ${
+                              paperTheme === 'classic-beige'
+                                ? 'text-[#881337]'
+                                : paperTheme === 'clean-white'
+                                ? 'text-[#b91c1c]'
+                                : 'text-[#ffe600]'
                             }`}
                           >
                             01094450011
@@ -2299,7 +2487,7 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
                           </span>
                           <span
                             className={`text-[11px] font-black px-2 py-1 rounded-lg ${
-                              paperTheme === 'clean-white'
+                              paperTheme === 'classic-beige' || paperTheme === 'clean-white'
                                 ? 'bg-emerald-100 text-emerald-900'
                                 : 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/40'
                             }`}
@@ -2311,7 +2499,11 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
 
                       <div
                         className={`h-px w-full ${
-                          paperTheme === 'clean-white' ? 'bg-red-100' : 'bg-sky-400/25'
+                          paperTheme === 'classic-beige'
+                            ? 'bg-[#d6cbb8]'
+                            : paperTheme === 'clean-white'
+                            ? 'bg-red-100'
+                            : 'bg-sky-400/25'
                         }`}
                       />
 
@@ -2320,7 +2512,9 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
                         <div className="flex items-center gap-2.5">
                           <div
                             className={`w-10 h-10 rounded-full border-2 flex items-center justify-center shadow-md shrink-0 ${
-                              paperTheme === 'clean-white'
+                              paperTheme === 'classic-beige'
+                                ? 'bg-[#881337] text-[#fde68a] border-[#d4a359]'
+                                : paperTheme === 'clean-white'
                                 ? 'bg-[#981414] text-[#ffe600] border-[#ffe600]'
                                 : 'bg-[#ffe600] text-[#01223d] border-white'
                             }`}
@@ -2328,8 +2522,10 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
                             <Phone size={20} />
                           </div>
                           <span
-                            className={`font-mono font-black text-3xl sm:text-[36px] tracking-wider leading-none tabular-nums ${
-                              paperTheme === 'clean-white' ? 'text-slate-950' : 'text-white'
+                            className={`font-['Cairo'] font-black text-3xl sm:text-[36px] tracking-wider leading-none tabular-nums ${
+                              paperTheme === 'classic-beige' || paperTheme === 'clean-white'
+                                ? 'text-[#1c1917]'
+                                : 'text-white'
                             }`}
                           >
                             01159001520
@@ -2338,7 +2534,9 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
                         <span
                           dir="rtl"
                           className={`text-[11px] font-black px-2.5 py-1 rounded-lg ${
-                            paperTheme === 'clean-white'
+                            paperTheme === 'classic-beige'
+                              ? 'bg-[#f5ebd6] text-[#881337] border border-[#c7a97b]'
+                              : paperTheme === 'clean-white'
                               ? 'bg-amber-100 text-amber-950'
                               : 'bg-amber-400/20 text-amber-300 border border-amber-400/40'
                           }`}
@@ -2348,8 +2546,14 @@ export const PrintMenuView: React.FC<PrintMenuViewProps> = ({
                       </div>
                     </div>
 
-                    {/* 3. Dark Navy Rounded Bottom Address & Facebook Strip */}
-                    <div className="rounded-2xl bg-[#072238] border-2 border-sky-300/60 px-4 py-2 text-white shadow-xl flex flex-wrap items-center justify-between gap-3 text-base sm:text-lg font-black">
+                    {/* 3. Rounded Bottom Address & Facebook Strip */}
+                    <div
+                      className={`rounded-2xl border-2 px-4 py-2 text-white shadow-xl flex flex-wrap items-center justify-between gap-3 text-base sm:text-lg font-black ${
+                        paperTheme === 'classic-beige'
+                          ? 'bg-[#881337] border-[#d4a359]'
+                          : 'bg-[#072238] border-sky-300/60'
+                      }`}
+                    >
                       <div className="flex items-center gap-2.5">
                         <span className="w-8 h-8 rounded-xl bg-[#dc2626] text-white flex items-center justify-center shadow-xs shrink-0 border border-white/50">
                           <MapPin size={18} />

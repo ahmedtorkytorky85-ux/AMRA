@@ -18,8 +18,8 @@ import { ShareMenuModal } from './components/ShareMenuModal';
 import { CustomerMenuView } from './components/CustomerMenuView';
 import { Plus, Sparkles, Phone, FileText } from 'lucide-react';
 
-const STORAGE_KEY_ITEMS = 'salsabeel_menu_items_v22_crepe_cono_menu';
-const STORAGE_KEY_CATEGORIES = 'salsabeel_menu_categories_v22_crepe_cono_menu';
+const STORAGE_KEY_ITEMS = 'salsabeel_menu_items_v23_basterma_cono_cheddar';
+const STORAGE_KEY_CATEGORIES = 'salsabeel_menu_categories_v23_basterma_cono_cheddar';
 const STORAGE_KEY_RESTAURANT = 'salsabeel_restaurant_info_v20_exact_user_menu';
 const STORAGE_KEY_CART = 'salsabeel_cart_v20';
 const STORAGE_KEY_THEME = 'salsabeel_theme_v20';
@@ -176,14 +176,14 @@ export default function App() {
   // Notifications
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  // Ensure Customer Mode displays the clean /pizza-salsabeel path in the URL bar
+  // Ensure Customer Mode displays the clean /menu-salsabeel path in the URL bar
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const params = new URLSearchParams(window.location.search);
     const isAdminUrl = params.get('admin') === '1' || window.location.hash === '#admin';
     if (isCustomerMode && !isAdminUrl) {
-      if (window.location.pathname !== '/pizza-salsabeel') {
-        window.history.replaceState(null, '', '/pizza-salsabeel');
+      if (window.location.pathname !== '/menu-salsabeel') {
+        window.history.replaceState(null, '', '/menu-salsabeel');
       }
     }
   }, [isCustomerMode]);
@@ -430,7 +430,7 @@ export default function App() {
       ? 'bg-[#181311] text-stone-100'
       : 'bg-slate-950 text-slate-100';
 
-  // 1. CUSTOMER MODE: Standalone Light Sky Blue Menu with live bill calculator
+  // 1. CUSTOMER MODE: Standalone Light Sky-Blue Digital Menu with live bill calculator
   if (isCustomerMode) {
     return (
       <div className="min-h-screen bg-[#cce8fd] text-slate-950 font-['Cairo',sans-serif]" dir="rtl">

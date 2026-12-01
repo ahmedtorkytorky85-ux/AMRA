@@ -58,16 +58,16 @@ export const ShareMenuModal: React.FC<ShareMenuModalProps> = ({
     : 'https://ais-pre-vdurahzzova44qfuc6tfrn-743744296146.europe-west2.run.app';
   const publicSharedUrl = isCustomHostedDomain
     ? publicBaseUrl
-    : `${publicBaseUrl}/pizza-salsabeel`;
+    : `${publicBaseUrl}/menu-salsabeel`;
 
   // Target clean brand link once deployed on Vercel / Netlify
-  const cleanBrandUrl = 'https://pizza-salsabeel.vercel.app';
+  const cleanBrandUrl = 'https://menu-salsabeel.vercel.app';
 
   // Current browser URL / Dev URL
   const currentDevUrl =
     typeof window !== 'undefined' && origin.startsWith('http')
-      ? `${origin}/pizza-salsabeel`
-      : 'https://ais-dev-vdurahzzova44qfuc6tfrn-743744296146.europe-west2.run.app/pizza-salsabeel';
+      ? `${origin}/menu-salsabeel`
+      : 'https://ais-dev-vdurahzzova44qfuc6tfrn-743744296146.europe-west2.run.app/menu-salsabeel';
 
   const handleCopy = (url: string, type: 'public' | 'dev') => {
     navigator.clipboard.writeText(url);
@@ -134,12 +134,12 @@ export const ShareMenuModal: React.FC<ShareMenuModalProps> = ({
                   {cleanBrandUrl}
                 </div>
                 <p className="text-slate-300 text-[11px] leading-relaxed">
-                  بمجرد رفع المشروع مجاناً على <span className="text-white font-bold">Vercel</span> أو <span className="text-white font-bold">Netlify</span> وتسمية المشروع <span className="font-mono text-amber-300 font-bold" dir="ltr">pizza-salsabeel</span>، سيعمل الرابط فوراً بدون اسم المنصة الحالية وبشكل دائم للعملاء (تم تجهيز ملفات النشر تلقائياً).
+                  بمجرد رفع المشروع مجاناً على <span className="text-white font-bold">Vercel</span> أو <span className="text-white font-bold">Netlify</span> وتسمية المشروع <span className="font-mono text-amber-300 font-bold" dir="ltr">menu-salsabeel</span>، سيعمل الرابط فوراً بدون اسم المنصة الحالية وبشكل دائم للعملاء (تم تجهيز ملفات النشر تلقائياً).
                 </p>
               </div>
 
               <div className="bg-amber-400/15 border border-amber-400/40 rounded-xl p-2.5 text-amber-100 text-[11px] leading-relaxed">
-                💡 <span className="font-black">ملحوظة:</span> الرابط الحالي أدناه مضاف في نهايته <span className="font-mono text-amber-300 font-bold" dir="ltr">/pizza-salsabeel</span> ومجرد تفعيله بزر <span className="bg-amber-500 text-slate-950 px-1.5 py-0.5 rounded font-black">Share</span> يفتح مع أي عميل بدون تسجيل دخول.
+                💡 <span className="font-black">ملحوظة:</span> الرابط الحالي أدناه مضاف في نهايته <span className="font-mono text-amber-300 font-bold" dir="ltr">/menu-salsabeel</span> ومجرد تفعيله بزر <span className="bg-amber-500 text-slate-950 px-1.5 py-0.5 rounded font-black">Share</span> يفتح مع أي عميل بدون تسجيل دخول.
               </div>
             </div>
           )}

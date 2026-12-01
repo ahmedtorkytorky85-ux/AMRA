@@ -148,7 +148,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                               {item.variantLabel}
                             </span>
                           )}
-                          <span className="text-xs font-mono font-bold text-slate-400">
+                          <span className="text-xs font-['Cairo'] tabular-nums font-bold text-slate-400">
                             {item.price} ج.م
                           </span>
                         </div>
@@ -163,7 +163,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                           >
                             <Minus size={13} />
                           </button>
-                          <span className="px-2 text-xs font-bold font-mono text-white">
+                          <span className="px-2 text-xs font-bold font-['Cairo'] tabular-nums text-white">
                             {item.quantity}
                           </span>
                           <button
@@ -228,7 +228,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     placeholder="رقم الهاتف للتواصل"
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
-                    className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-white placeholder-slate-400 font-mono text-right focus:outline-none focus:border-emerald-500"
+                    className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-white placeholder-slate-400 font-['Cairo'] tabular-nums text-right focus:outline-none focus:border-emerald-500"
                   />
                 </div>
 
@@ -253,7 +253,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               <div className="p-3 rounded-2xl bg-slate-900/90 border-2 border-emerald-500/40 space-y-1">
                 <div className="flex items-center justify-between text-xs text-slate-400">
                   <span>عدد الوجبات والأصناف:</span>
-                  <span className="font-mono font-bold text-white">
+                  <span className="font-['Cairo'] tabular-nums font-bold text-white">
                     {cart.reduce((sum, i) => sum + i.quantity, 0)} صنف
                   </span>
                 </div>
@@ -267,7 +267,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     </span>
                   </div>
                   <div className="flex items-baseline gap-1 text-emerald-400">
-                    <span className="text-3xl font-black font-mono tracking-tight">
+                    <span className="text-3xl font-black font-['Cairo'] tabular-nums tracking-tight">
                       {totalAmount}
                     </span>
                     <span className="text-xs font-black text-amber-300">
